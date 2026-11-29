@@ -173,21 +173,17 @@ async function startServer() {
       next();
     });
 
-    const vitePromise = import('vite').then(({ createServer }) =>
-      createServer({
-        server: { middlewareMode: true },
-        appType: 'spa',
-      })
-    );
-
-    app.use(async (req, res, next) => {
-      try {
-        const vite = await vitePromise;
-        vite.middlewares(req, res, next);
-      } catch (err) {
-        next(err);
-      }
+    const { createServer } = await import('vite');
+    const disableHmr = process.env.DISABLE_HMR === 'true';
+    const vite = await createServer({
+      server: {
+        middlewareMode: true,
+        ...(disableHmr ? { hmr: false, watch: null } : {}),
+      },
+      appType: 'spa',
     });
+
+    app.use(vite.middlewares);
 
     app.listen(PORT, '0.0.0.0', () => {
       console.log(`Server listening on http://0.0.0.0:${PORT}`);
@@ -195,4 +191,7 @@ async function startServer() {
   }
 }
 
-startServer();
+startServer().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
+});
