@@ -22,6 +22,11 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
+  try {
+    const reqUrl = new URL(event.request.url);
+    if (reqUrl.pathname === '/version.json') return;
+  } catch {}
+
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)

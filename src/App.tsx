@@ -38,6 +38,7 @@ import {
   Edit3,
   Gift,
   Mail,
+  RefreshCw,
 } from "lucide-react";
 import { PostDetailModal } from "./components/PostDetailModal";
 import { RewardGiftModal } from "./components/RewardGiftModal";
@@ -107,7 +108,6 @@ import {
 } from "./services/firebase";
 import { RunningTextBar, BulletinItem } from "./components/RunningTextBar";
 import { CardCarousel } from "./components/CardCarousel";
-import { PullToRefresh } from "./components/PullToRefresh";
 import type { AdminMenuKey } from "./components/AdminDashboard";
 const AdminDashboard = lazy(() =>
   import("./components/AdminDashboard").then((m) => ({ default: m.AdminDashboard }))
@@ -1023,8 +1023,10 @@ export default function KarebaFeedFinal() {
     showToast("Berhasil keluar dari akun. Anda tetap dapat membaca kabar warga.");
   };
 
-  // Fungsi Tarik Layar ke Bawah untuk Memperbarui (Pull-to-Refresh)
-  const handlePullRefresh = async () => {
+  // Fungsi Segarkan Feed dari Server Firestore (dipakai oleh Pull-to-Refresh & klik Logo Kareba'Ta)
+  const refreshFeedFromServer = async (customToast?: string) => {
+    if (isRefreshingFeedRef.current) return;
+    isRefreshingFeedRef.current = true;
     try {
       // 1. Tarik postingan paling mutakhir langsung dari server Firestore
       const freshRemote = await fetchLatestFirestorePosts();
@@ -1036,11 +1038,16 @@ export default function KarebaFeedFinal() {
 
       if (freshRemote && freshRemote.length > 0) {
         const cleanRemote = freshRemote.filter((p) => !isDummyMedia(p) && !deletedIds.has(p.id));
+        cleanRemote.forEach((p) => {
+          if (!p.isHidden && p.approvalStatus !== "pending" && p.approvalStatus !== "rejected") {
+            acknowledgedPostIdsRef.current.add(p.id);
+          }
+        });
+        setNewIncomingPostIds([]);
+
         const remoteIds = new Set(cleanRemote.map((p) => p.id));
         const now = Date.now();
         setFeed((prevFeed) => {
-          const prevMap = new Map(prevFeed.map((p) => [p.id, p]));
-          const currentUid = (currentUser?.email || currentUser?.uid || userName || "").toLowerCase();
           const updated = cleanRemote.map((r) => {
             const userIdentifier = (currentUser?.email || currentUser?.uid || userName || "").toLowerCase();
             const userIdentifierAlt = (currentUser?.uid || "").toLowerCase();
@@ -1080,17 +1087,26 @@ export default function KarebaFeedFinal() {
           return combined;
         });
       } else {
+        setNewIncomingPostIds([]);
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
     } catch {
       await new Promise((resolve) => setTimeout(resolve, 500));
+    } finally {
+      isRefreshingFeedRef.current = false;
     }
 
     // 2. Sinkronisasi status feed yang ada tanpa menambahkan akun atau teks palsu
-    setFeed((prev) =>
-      prev.filter((f) => !isDummyMedia(f))
-    );
-    showToast("Kabar terkini berhasil diperbarui!");
+    setFeed((prev) => {
+      prev.forEach((f) => {
+        if (!f.isHidden && f.approvalStatus !== "pending" && f.approvalStatus !== "rejected") {
+          acknowledgedPostIdsRef.current.add(f.id);
+        }
+      });
+      return prev.filter((f) => !isDummyMedia(f));
+    });
+    setNewIncomingPostIds([]);
+    showToast(customToast || "Kabar terkini berhasil diperbarui!");
   };
 
   // Helper untuk mengecek apakah suatu postingan adalah milik akun sendiri:
@@ -1416,6 +1432,14 @@ export default function KarebaFeedFinal() {
     return [];
   });
   const [isInitialFeedLoading, setIsInitialFeedLoading] = useState<boolean>(() => feed.length === 0);
+  const [newIncomingPostIds, setNewIncomingPostIds] = useState<string[]>([]);
+  const acknowledgedPostIdsRef = useRef<Set<string>>(new Set());
+  const hasReceivedInitialSnapshotRef = useRef<boolean>(false);
+  const isRefreshingFeedRef = useRef<boolean>(false);
+  const [hasAppUpdate, setHasAppUpdate] = useState<boolean>(false);
+  const [isAppUpdateBannerDismissed, setIsAppUpdateBannerDismissed] = useState<boolean>(false);
+  const isReloadingForUpdateRef = useRef<boolean>(false);
+  const lastVersionCheckAtRef = useRef<number>(0);
 
   // Simpan secara otomatis setiap perubahan feed & posts ke localStorage agar tidak pernah hilang saat aplikasi dimuat ulang
   useEffect(() => {
@@ -1603,7 +1627,9 @@ export default function KarebaFeedFinal() {
     togglePostSaveInFirestore(postId, willBeSaved ? 1 : -1);
   };
 
-  // Beranda selalu menampilkan seluruh kabar warga asli (pencarian tampil eksklusif di Halaman Pencarian)
+  const newIncomingPostIdSet = useMemo(() => new Set(newIncomingPostIds), [newIncomingPostIds]);
+
+  // Beranda selalu menampilkan seluruh kabar warga asli (kabar baru masuk ditahan di penanda angka logo hingga diklik/disegarkan)
   const displayFeed = useMemo(() => {
     let deletedIds = new Set<string>();
     try {
@@ -1617,10 +1643,11 @@ export default function KarebaFeedFinal() {
         item.approvalStatus !== "pending" &&
         item.approvalStatus !== "rejected" &&
         !hiddenPostIds.includes(item.id) &&
-        !deletedIds.has(item.id)
+        !deletedIds.has(item.id) &&
+        (!newIncomingPostIdSet.has(item.id) || highlightedPostId === item.id)
     );
     return activePosts;
-  }, [feed, hiddenPostIds]);
+  }, [feed, hiddenPostIds, newIncomingPostIdSet, highlightedPostId]);
 
   const isAdminApprovalActive = isCurrentUserAdmin && Boolean(appConfig.requirePostApproval);
 
@@ -1673,6 +1700,8 @@ export default function KarebaFeedFinal() {
     if (!isCurrentUserAdmin || processingApprovalPostId) return;
     setProcessingApprovalPostId(post.id);
     try {
+      acknowledgedPostIdsRef.current.add(post.id);
+      setNewIncomingPostIds((prev) => prev.filter((id) => id !== post.id));
       setFeed((prev) =>
         prev.map((p) =>
           p.id === post.id ? { ...p, approvalStatus: "approved", isHidden: false } : p
@@ -1955,12 +1984,37 @@ export default function KarebaFeedFinal() {
       } catch {}
 
       const remoteList = (remotePosts || []).filter((p) => !isDummyMedia(p) && !deletedIds.has(p.id));
-      const remoteIds = new Set(remoteList.map((p) => p.id));
-      const now = Date.now();
+      const visibleRemotePosts = remoteList.filter(
+        (p) => !p.isHidden && p.approvalStatus !== "pending" && p.approvalStatus !== "rejected"
+      );
+      const visibleRemoteIds = new Set(visibleRemotePosts.map((p) => p.id));
+
+      if (!hasReceivedInitialSnapshotRef.current) {
+        visibleRemotePosts.forEach((p) => acknowledgedPostIdsRef.current.add(p.id));
+        hasReceivedInitialSnapshotRef.current = true;
+      } else {
+        const newlyDetectedIds: string[] = [];
+        visibleRemotePosts.forEach((p) => {
+          if (!acknowledgedPostIdsRef.current.has(p.id)) {
+            if (isMyPost(p)) {
+              acknowledgedPostIdsRef.current.add(p.id);
+            } else {
+              newlyDetectedIds.push(p.id);
+            }
+          }
+        });
+
+        setNewIncomingPostIds((prev) => {
+          const kept = prev.filter((id) => visibleRemoteIds.has(id) && !acknowledgedPostIdsRef.current.has(id));
+          const merged = Array.from(new Set([...kept, ...newlyDetectedIds]));
+          if (merged.length === prev.length && merged.every((id, idx) => id === prev[idx])) {
+            return prev;
+          }
+          return merged;
+        });
+      }
 
       setFeed((prevFeed) => {
-        const prevMap = new Map(prevFeed.map((p) => [p.id, p]));
-        const currentUid = (currentUserRef.current?.email || currentUserRef.current?.uid || userNameRef.current || "").toLowerCase();
 
         const updatedRemote = remoteList.map((r) => {
           const userIdentifier = (currentUserRef.current?.email || currentUserRef.current?.uid || userNameRef.current || "").toLowerCase();
@@ -2073,6 +2127,110 @@ export default function KarebaFeedFinal() {
       top: 0,
       behavior: "smooth",
     });
+  };
+
+  // Cek apakah ada versi/fitur baru aplikasi yang baru dipublikasikan di server
+  const checkForAppUpdate = useCallback(async (force = false) => {
+    const currentBuildId =
+      typeof __KAREBATA_BUILD_ID__ !== "undefined" ? __KAREBATA_BUILD_ID__ : "dev";
+    if (!currentBuildId || currentBuildId === "dev") return false;
+
+    const now = Date.now();
+    if (!force && now - lastVersionCheckAtRef.current < 30000) return false;
+    lastVersionCheckAtRef.current = now;
+
+    try {
+      const res = await fetch(`/version.json?t=${now}`, {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache" },
+      });
+      if (!res.ok) return false;
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) return false;
+      const data = await res.json();
+      if (data && typeof data.buildId === "string" && data.buildId && data.buildId !== currentBuildId) {
+        setHasAppUpdate(true);
+        return true;
+      }
+    } catch {}
+    return false;
+  }, []);
+
+  const applyAppUpdate = useCallback(async () => {
+    if (isReloadingForUpdateRef.current) return;
+    isReloadingForUpdateRef.current = true;
+    showToast("Memuat versi terbaru Kareba'Ta...");
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) {
+          await reg.update().catch(() => {});
+        }
+      }
+    } catch {}
+    window.location.reload();
+  }, []);
+
+  useEffect(() => {
+    const initialTimer = window.setTimeout(() => {
+      void checkForAppUpdate(true);
+    }, 8000);
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void checkForAppUpdate(false);
+      }
+    }, 180000);
+
+    const handleResumeCheck = () => {
+      if (document.visibilityState === "visible") {
+        void checkForAppUpdate(false);
+      }
+    };
+
+    window.addEventListener("focus", handleResumeCheck);
+    document.addEventListener("visibilitychange", handleResumeCheck);
+
+    return () => {
+      window.clearTimeout(initialTimer);
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", handleResumeCheck);
+      document.removeEventListener("visibilitychange", handleResumeCheck);
+    };
+  }, [checkForAppUpdate]);
+
+  // Klik logo Kareba'Ta: muat ulang versi aplikasi baru (jika tersedia), tampilkan kabar baru, naik ke atas, dan segarkan beranda
+  const handleLogoRefreshClick = async () => {
+    if (hasAppUpdate) {
+      await applyAppUpdate();
+      return;
+    }
+
+    const pendingCount = newIncomingPostIds.length;
+    if (pendingCount > 0) {
+      newIncomingPostIds.forEach((id) => acknowledgedPostIdsRef.current.add(id));
+      setNewIncomingPostIds([]);
+      scrollToTop();
+      const foundUpdate = await checkForAppUpdate(true);
+      if (foundUpdate) {
+        await applyAppUpdate();
+        return;
+      }
+      await refreshFeedFromServer(
+        pendingCount === 1
+          ? "1 kabar baru berhasil ditampilkan!"
+          : `${pendingCount} kabar baru berhasil ditampilkan!`
+      );
+      return;
+    }
+
+    scrollToTop();
+    const foundUpdate = await checkForAppUpdate(true);
+    if (foundUpdate) {
+      await applyAppUpdate();
+      return;
+    }
+    await refreshFeedFromServer();
   };
 
   // Kunci scroll layar latar belakang saat modal/pencarian/pop-up aktif agar beranda belakang tidak ikut tergulir
@@ -3633,6 +3791,15 @@ export default function KarebaFeedFinal() {
             minLikes={giftMinLikes}
           />
         )}
+        {toastMessage && (
+          <div
+            id="status-toast-admin"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-32px)] max-w-[468px] mx-auto box-border bg-neutral-900/95 backdrop-blur-md text-white text-xs font-medium px-4 py-3 rounded-xl shadow-2xl flex items-start gap-2.5 border border-neutral-700/80 animate-fade-in pointer-events-none select-none leading-relaxed"
+          >
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+            <span className="flex-1 text-left">{toastMessage}</span>
+          </div>
+        )}
       </Suspense>
     );
   }
@@ -3803,12 +3970,35 @@ export default function KarebaFeedFinal() {
               /* SAAT PENCARIAN TIDAK AKTIF: LOGO DI KIRI, ICON PENCARIAN DI KANAN DENGAN RUANG LEGA */
               <>
                 <button
+                  id="header-logo-refresh-btn"
                   type="button"
-                  onClick={scrollToTop}
-                  className="flex items-center text-left hover:opacity-85 active:scale-95 transition cursor-pointer shrink-0"
-                  aria-label="Kembali ke media paling atas"
+                  onClick={handleLogoRefreshClick}
+                  className="relative flex items-center text-left hover:opacity-85 active:scale-95 transition cursor-pointer shrink-0 pr-2"
+                  aria-label={
+                    hasAppUpdate
+                      ? "Pembaruan aplikasi tersedia, ketuk untuk muat ulang"
+                      : newIncomingPostIds.length > 0
+                      ? `Segarkan beranda (${newIncomingPostIds.length} kabar baru)`
+                      : "Kembali ke media paling atas"
+                  }
                 >
                   <KarebaTaLogo compact={true} />
+                  {newIncomingPostIds.length > 0 ? (
+                    <span
+                      id="logo-new-posts-badge"
+                      className="absolute -top-1 right-0 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center border-2 border-black leading-none shadow-md pointer-events-none animate-fade-in"
+                    >
+                      {newIncomingPostIds.length > 99 ? "99+" : newIncomingPostIds.length}
+                    </span>
+                  ) : hasAppUpdate ? (
+                    <span
+                      id="logo-app-update-badge"
+                      title="Pembaruan fitur aplikasi tersedia"
+                      className="absolute -top-1 right-0 w-[18px] h-[18px] rounded-full bg-emerald-500 text-black flex items-center justify-center border-2 border-black shadow-md pointer-events-none animate-fade-in"
+                    >
+                      <RefreshCw className="w-2.5 h-2.5 stroke-[2.75]" />
+                    </span>
+                  ) : null}
                 </button>
                 <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
                   <button
@@ -4024,6 +4214,34 @@ export default function KarebaFeedFinal() {
           )}
         </div>
 
+        {/* KAPSUL MELAYANG PEMBARUAN APLIKASI (MUNCUL SAAT ADA VERSI/FITUR BARU TERSEDIA DI SERVER) */}
+        {hasAppUpdate && !isAppUpdateBannerDismissed && !isSearchOpen && (
+          <div
+            id="app-update-banner"
+            className="fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 pl-3 pr-1.5 py-1.5 rounded-full bg-neutral-900/95 backdrop-blur-md border border-emerald-500/60 shadow-lg text-white animate-fade-in max-w-[calc(100vw-24px)]"
+            style={{
+              top: "calc(84px + env(safe-area-inset-top, 0px))",
+            }}
+          >
+            <button
+              type="button"
+              onClick={applyAppUpdate}
+              className="flex items-center gap-1.5 text-xs font-bold text-emerald-300 hover:text-emerald-200 cursor-pointer whitespace-nowrap"
+            >
+              <RefreshCw className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span>Versi baru tersedia · Perbarui</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsAppUpdateBannerDismissed(true)}
+              className="p-1 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition cursor-pointer shrink-0"
+              aria-label="Tutup info pembaruan"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
         {/* Spacer Pengganti Ruang Header Fixed agar feed tidak tertutup bar */}
         <div
           className={`${
@@ -4041,9 +4259,7 @@ export default function KarebaFeedFinal() {
           aria-hidden="true"
         />
 
-        {/* FITUR TARIK/GESER KE BAWAH UNTUK MEMPERBARUI (PULL-TO-REFRESH KUSTOM DENGAN KONTEN TETAP KOKOH TANPA TERGESER TURUN) */}
-        <PullToRefresh onRefresh={handlePullRefresh}>
-          {/* PROFIL WARGA - Pengunjung bisa membaca bebas dan masuk Google saat ingin berinteraksi */}
+        {/* PROFIL WARGA - Pengunjung bisa membaca bebas dan masuk Google saat ingin berinteraksi */}
           <section id="profile-section" className="w-full box-border pt-6 pb-4 px-3 sm:px-4 flex items-center flex-wrap justify-between gap-2.5 bg-black border-b border-neutral-800">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             {/* Ikon Profil: Huruf Pertama Nama Pengguna (atau P untuk Pengunjung) */}
@@ -5300,7 +5516,6 @@ export default function KarebaFeedFinal() {
           )))}
           </div>
         </section>
-        </PullToRefresh>
 
         {/* TOMBOL MELAYANG KEMBALI KE MEDIA DI ATAS (MUNCUL OTOMATIS SAAT TERSCROLL KE BAWAH) */}
         {showScrollTop && !isSearchOpen && (
