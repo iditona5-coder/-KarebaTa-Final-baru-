@@ -11,8 +11,8 @@
     </filter>
   </defs>
 
-  <!-- Background Putih Bersih 100% -->
-  <rect width="512" height="512" fill="#ffffff" />
+  <!-- Background Hitam Pekat 100% -->
+  <rect width="512" height="512" fill="#000000" />
 
   <!-- Pin Ikon KarebaTa Berada di Atas-Tengah -->
   <g transform="translate(180, 92) scale(1.9)" filter="url(#crispShadow)">
@@ -28,7 +28,7 @@
 
   <!-- Teks Brand: Kareba'Ta (Font Poppins ExtraBold sama persis dengan logo asli Beranda) -->
   <text x="256" y="357" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="60" letter-spacing="-1.5">
-    <tspan fill="#00632B">Kareba&apos;</tspan><tspan fill="#E5A000">Ta</tspan>
+    <tspan fill="#10B981">Kareba&apos;</tspan><tspan fill="#E5A000">Ta</tspan>
   </text>
 
   <!-- Slogan Resmi: BERITAMU, SUARAMU -->
