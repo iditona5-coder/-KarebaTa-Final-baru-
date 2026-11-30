@@ -13,6 +13,7 @@ import {
   Trash2,
   MessageSquare,
   Gift,
+  Copy,
 } from "lucide-react";
 import { PostItem, FeedItem, ReactionType } from "../types";
 import { FeedMedia } from "./FeedMedia";
@@ -317,7 +318,22 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
 
                     <div className="my-1 border-t border-neutral-800" />
 
-                    {/* 3. Salin Tautan */}
+                    {/* 3. Salin Teks Postingan */}
+                    <button
+                      id={`menu-detail-copy-text-btn-${post.id}`}
+                      type="button"
+                      onClick={() => {
+                        copyTextToClipboard(postText);
+                        if (onShowToast) onShowToast("Teks kabar berhasil disalin!");
+                        setIsMenuOpen(false);
+                      }}
+                      className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-neutral-800 transition cursor-pointer group"
+                    >
+                      <Copy className="w-4 h-4 shrink-0 text-neutral-300 transition-transform group-hover:scale-110" />
+                      <span className="text-xs font-medium text-neutral-200">Salin Teks</span>
+                    </button>
+
+                    {/* 4. Salin Tautan */}
                     <button
                       id={`menu-detail-copy-btn-${post.id}`}
                       type="button"
@@ -365,6 +381,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
             <div id={`detail-post-media-${post.id}`} className="w-full">
               <FeedMedia
                 src={post.img}
+                images={post.images && post.images.length > 0 ? post.images : feedItem?.images}
                 thumbnail={post.thumbnail}
                 alt={postText}
                 description={postText}

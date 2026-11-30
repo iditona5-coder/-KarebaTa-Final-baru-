@@ -39,6 +39,8 @@ import {
   Gift,
   Mail,
   RefreshCw,
+  Copy,
+  ClipboardPaste,
 } from "lucide-react";
 import { PostDetailModal } from "./components/PostDetailModal";
 import { RewardGiftModal } from "./components/RewardGiftModal";
@@ -56,7 +58,7 @@ import { ReactionButton } from "./components/ReactionButton";
 import { ReactionBadge } from "./components/ReactionBadge";
 import { ProfileReactionStatsButton } from "./components/ProfileReactionStatsButton";
 import { ExpandablePostText } from "./components/ExpandablePostText";
-import { KAREBATA_APP_URL, copyTextToClipboard } from "./utils/clipboard";
+import { KAREBATA_APP_URL, copyTextToClipboard, readTextFromClipboard } from "./utils/clipboard";
 import { isScrollInteractionBlocked } from "./utils/scrollGuard";
 import {
   extractVideoThumbnail,
@@ -156,6 +158,9 @@ export default function KarebaFeedFinal() {
   const userDisplayName = userName;
   const initial = (userName.replace(/^@/, "").trim()[0] || currentUser?.displayName?.replace(/^@/, "").trim()[0] || "W").toUpperCase();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const photoGalleryInputRef = useRef<HTMLInputElement | null>(null);
+  const addMorePhotosInputRef = useRef<HTMLInputElement | null>(null);
+  const videoInputRef = useRef<HTMLInputElement | null>(null);
   const thumbnailInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const carouselRef = useRef<HTMLDivElement | null>(null);
@@ -164,7 +169,10 @@ export default function KarebaFeedFinal() {
   const userNameRef = useRef<string>(userName);
   userNameRef.current = userName;
 
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const MAX_PHOTOS_PER_POST = 5;
+  const [selectedImages, setSelectedImages] = useState<string[]>([]);
+  const selectedImage = selectedImages[0] || null;
+  const setSelectedImage = (val: string | null) => setSelectedImages(val ? [val] : []);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [selectedThumbnail, setSelectedThumbnail] = useState<string | null>(null);
   const [isExtractingThumbnail, setIsExtractingThumbnail] = useState(false);
@@ -1258,54 +1266,113 @@ export default function KarebaFeedFinal() {
     bagikan: 0,
   });
 
-  // FUNGSI GALERI CUSTOM - TIDAK PAKAI TAMPILAN BROWSER
+  // FUNGSI GALERI FOTO (MAKS. 5 FOTO SEKALIGUS) & VIDEO KHUSUS
   const openCustomGallery = () => {
-    fileInputRef.current?.click();
+    photoGalleryInputRef.current?.click();
+  };
+
+  const openVideoPicker = () => {
+    videoInputRef.current?.click();
+  };
+
+  const processSelectedVideoFile = async (file: File) => {
+    if (file.size > MAX_VIDEO_FILE_SIZE_BYTES) {
+      setVideoDurationAlert({ isOpen: true, reason: "size", fileSizeBytes: file.size });
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      if (videoInputRef.current) videoInputRef.current.value = "";
+      return;
+    }
+    setIsExtractingThumbnail(true);
+    try {
+      // Validasi durasi video: batas maksimal 30 detik agar cepat & hemat kuota ImageKit
+      const dur = await getVideoDuration(file);
+      if (dur > MAX_VIDEO_DURATION_SECONDS) {
+        setIsExtractingThumbnail(false);
+        setVideoDurationAlert({ isOpen: true, reason: "duration", duration: dur });
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        if (videoInputRef.current) videoInputRef.current.value = "";
+        return;
+      }
+
+      setSelectedFile(file);
+      setSelectedVideoDuration(dur);
+      const url = URL.createObjectURL(file);
+      setSelectedImages([url]);
+      setSelectedMediaType("video");
+      const thumb = await extractVideoThumbnail(file);
+      setSelectedThumbnail(thumb);
+    } catch {
+      setSelectedThumbnail(null);
+    } finally {
+      setIsExtractingThumbnail(false);
+    }
+  };
+
+  const handleVideoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      await processSelectedVideoFile(file);
+    }
+    if (videoInputRef.current) {
+      videoInputRef.current.value = "";
+    }
+  };
+
+  const handleMultiPhotoSelect = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    append = false
+  ) => {
+    const rawFiles = Array.from(e.target.files || []);
+    if (rawFiles.length === 0) return;
+
+    const imageFiles = rawFiles.filter(
+      (f) => f.type.startsWith("image/") || /\.(jpg|jpeg|png|webp|heic|heif|gif)$/i.test(f.name)
+    );
+    if (imageFiles.length === 0) {
+      showToast("Pilih berkas foto untuk galeri (gunakan tombol Video untuk video).");
+      e.target.value = "";
+      return;
+    }
+
+    const existingCount = append && selectedMediaType === "image" ? selectedImages.length : 0;
+    const remainingSlots = Math.max(0, MAX_PHOTOS_PER_POST - existingCount);
+    if (remainingSlots <= 0) {
+      showToast(`Maksimal ${MAX_PHOTOS_PER_POST} foto per kabar.`);
+      e.target.value = "";
+      return;
+    }
+
+    const filesToProcess = imageFiles.slice(0, remainingSlots);
+    if (imageFiles.length > remainingSlots) {
+      showToast(`Maksimal ${MAX_PHOTOS_PER_POST} foto per kabar. ${remainingSlots} foto terpilih.`);
+    }
+
+    const compressedList = await Promise.all(filesToProcess.map((f) => compressImageFile(f)));
+    setSelectedFile(null);
+    setSelectedVideoDuration(null);
+    setSelectedMediaType("image");
+    setSelectedThumbnail(null);
+    setSelectedImages((prev) =>
+      append && selectedMediaType === "image"
+        ? [...prev, ...compressedList].slice(0, MAX_PHOTOS_PER_POST)
+        : compressedList
+    );
+    e.target.value = "";
   };
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const isVid = file.type.startsWith("video/") || /\.(mp4|mov|webm|mkv|3gp|avi)$/i.test(file.name);
-      
-      if (isVid) {
-        if (file.size > MAX_VIDEO_FILE_SIZE_BYTES) {
-          setVideoDurationAlert({ isOpen: true, reason: "size", fileSizeBytes: file.size });
-          if (fileInputRef.current) fileInputRef.current.value = "";
-          return;
-        }
-        setIsExtractingThumbnail(true);
-        try {
-          // Validasi durasi video: batas maksimal 30 detik agar cepat & hemat kuota ImageKit
-          const dur = await getVideoDuration(file);
-          if (dur > MAX_VIDEO_DURATION_SECONDS) {
-            setIsExtractingThumbnail(false);
-            setVideoDurationAlert({ isOpen: true, reason: "duration", duration: dur });
-            if (fileInputRef.current) fileInputRef.current.value = "";
-            return;
-          }
+    const files = Array.from(e.target.files || []);
+    const file = files[0];
+    if (!file) return;
+    const isVid = file.type.startsWith("video/") || /\.(mp4|mov|webm|mkv|3gp|avi)$/i.test(file.name);
 
-          setSelectedFile(file);
-          setSelectedVideoDuration(dur);
-          const url = URL.createObjectURL(file);
-          setSelectedImage(url);
-          setSelectedMediaType("video");
-          const thumb = await extractVideoThumbnail(file);
-          setSelectedThumbnail(thumb);
-        } catch {
-          setSelectedThumbnail(null);
-        } finally {
-          setIsExtractingThumbnail(false);
-        }
-      } else {
-        setSelectedFile(file);
-        setSelectedVideoDuration(null);
-        setSelectedMediaType("image");
-        setSelectedThumbnail(null);
-        // Kompres otomatis gambar: hemat gudang ImageKit & kencang meski sinyal lelet
-        const compressedUrl = await compressImageFile(file);
-        setSelectedImage(compressedUrl);
-      }
+    if (isVid) {
+      await processSelectedVideoFile(file);
+    } else {
+      await handleMultiPhotoSelect(e, false);
+    }
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
   };
 
@@ -1327,11 +1394,12 @@ export default function KarebaFeedFinal() {
     const file = e.target.files?.[0];
     if (file) {
       setSelectedFile(file);
+      setSelectedVideoDuration(null);
       setSelectedMediaType("image");
       setSelectedThumbnail(null);
       // Kompres otomatis hasil jepretan kamera: hemat kuota, super cepat, hemat ImageKit
       const compressedUrl = await compressImageFile(file);
-      setSelectedImage(compressedUrl);
+      setSelectedImages([compressedUrl]);
       showToast("Foto berhasil diambil dan dioptimalkan!");
     }
     if (cameraInputRef.current) {
@@ -1470,6 +1538,9 @@ export default function KarebaFeedFinal() {
           title: f.text || "Kabar Kamu",
           loc: f.location || "Wilayah Sekitar",
           img: f.img || "",
+          images: f.images,
+          fileId: f.fileId,
+          fileIds: f.fileIds,
           thumbnail: f.thumbnail,
           mediaType: f.mediaType || "image",
           caption: f.text || "",
@@ -2059,6 +2130,9 @@ export default function KarebaFeedFinal() {
             title: p.text || "Kabar Kamu",
             loc: p.location || "Wilayah Sekitar",
             img: p.img,
+            images: p.images,
+            fileId: p.fileId,
+            fileIds: p.fileIds,
             thumbnail: p.thumbnail,
             mediaType: p.mediaType || "image",
             caption: p.text || "",
@@ -2109,6 +2183,11 @@ export default function KarebaFeedFinal() {
     const mediaUrls: (string | undefined)[] = [];
     feed.forEach((f) => {
       if (f.img) mediaUrls.push(f.img);
+      if (Array.isArray(f.images)) {
+        f.images.forEach((imgUrl) => {
+          if (imgUrl) mediaUrls.push(imgUrl);
+        });
+      }
       if (f.thumbnail) mediaUrls.push(f.thumbnail);
     });
     if (adSettings?.ads) {
@@ -2853,14 +2932,15 @@ export default function KarebaFeedFinal() {
     }
 
     // Ambil snapshot data form saat tombol diklik (gunakan hasil kompresi jika bertipe foto)
+    const snapshotImages = [...selectedImages];
     const mediaToUpload =
       selectedMediaType === "image" &&
       typeof selectedImage === "string" &&
       selectedImage.startsWith("data:")
         ? selectedImage
         : selectedFile || selectedImage;
-    const initialMediaUrl = selectedImage;
-    const initialThumbnailUrl = selectedThumbnail || (selectedMediaType === "image" ? selectedImage : undefined);
+    const initialMediaUrl = snapshotImages[0] || selectedImage;
+    const initialThumbnailUrl = selectedThumbnail || (selectedMediaType === "image" ? initialMediaUrl : undefined);
     const currentMediaType = selectedMediaType;
     const finalDesc = description.trim().slice(0, 3000);
     const finalLoc = selectedLocation.trim().slice(0, 30);
@@ -2869,18 +2949,17 @@ export default function KarebaFeedFinal() {
     const postId = feedId;
 
     // LANGSUNG KOSONGKAN FORM (Media, Deskripsi, dan Lokasi HILANG SEKETIKA agar bisa langsung posting lagi)
-    setSelectedImage(null);
+    setSelectedImages([]);
     setSelectedFile(null);
     setSelectedThumbnail(null);
     setSelectedVideoDuration(null);
     setDescription("");
     setSelectedLocation("");
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-    if (thumbnailInputRef.current) {
-      thumbnailInputRef.current.value = "";
-    }
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    if (photoGalleryInputRef.current) photoGalleryInputRef.current.value = "";
+    if (addMorePhotosInputRef.current) addMorePhotosInputRef.current.value = "";
+    if (videoInputRef.current) videoInputRef.current.value = "";
+    if (thumbnailInputRef.current) thumbnailInputRef.current.value = "";
 
     setUploadingItem({
       title: postTitle,
@@ -2894,33 +2973,50 @@ export default function KarebaFeedFinal() {
 
     (async () => {
       let finalMediaUrl = initialMediaUrl;
+      let finalImages: string[] = currentMediaType === "image" ? [...snapshotImages] : [];
       let finalThumbnailUrl = initialThumbnailUrl;
       let uploadedFileId: string | undefined;
+      let uploadedFileIds: string[] = [];
       let uploadedThumbFileId: string | undefined;
 
       try {
-        // Unggah media utama ke ImageKit CDN
-        const uploadRes = await uploadToImageKit(
-          mediaToUpload,
-          `kareba_${Date.now()}.${currentMediaType === "video" ? "mp4" : "jpg"}`
-        );
-        if (uploadRes && uploadRes.url) {
-          finalMediaUrl = uploadRes.url;
-          uploadedFileId = uploadRes.fileId;
-          if (!finalThumbnailUrl && uploadRes.thumbnailUrl) {
-            finalThumbnailUrl = uploadRes.thumbnailUrl;
-          }
-        }
-
-        // Jika video memiliki cover thumbnail terpisah
-        if (currentMediaType === "video" && initialThumbnailUrl && initialThumbnailUrl.startsWith("data:")) {
-          const thumbRes = await uploadToImageKit(
-            initialThumbnailUrl,
-            `thumb_${Date.now()}.jpg`
+        if (currentMediaType === "image" && snapshotImages.length > 0) {
+          const uploadResults = await Promise.all(
+            snapshotImages.map((imgSrc, idx) =>
+              uploadToImageKit(imgSrc, `kareba_${Date.now()}_${idx + 1}.jpg`)
+            )
           );
-          if (thumbRes && thumbRes.url) {
-            finalThumbnailUrl = thumbRes.url;
-            uploadedThumbFileId = thumbRes.fileId;
+          finalImages = uploadResults.map((res, idx) => (res && res.url ? res.url : snapshotImages[idx]));
+          uploadedFileIds = uploadResults
+            .map((res) => res?.fileId)
+            .filter((id): id is string => Boolean(id));
+          finalMediaUrl = finalImages[0] || initialMediaUrl;
+          uploadedFileId = uploadedFileIds[0];
+          finalThumbnailUrl = finalMediaUrl;
+        } else {
+          // Unggah video utama ke ImageKit CDN
+          const uploadRes = await uploadToImageKit(
+            mediaToUpload,
+            `kareba_${Date.now()}.mp4`
+          );
+          if (uploadRes && uploadRes.url) {
+            finalMediaUrl = uploadRes.url;
+            uploadedFileId = uploadRes.fileId;
+            if (!finalThumbnailUrl && uploadRes.thumbnailUrl) {
+              finalThumbnailUrl = uploadRes.thumbnailUrl;
+            }
+          }
+
+          // Jika video memiliki cover thumbnail terpisah
+          if (initialThumbnailUrl && initialThumbnailUrl.startsWith("data:")) {
+            const thumbRes = await uploadToImageKit(
+              initialThumbnailUrl,
+              `thumb_${Date.now()}.jpg`
+            );
+            if (thumbRes && thumbRes.url) {
+              finalThumbnailUrl = thumbRes.url;
+              uploadedThumbFileId = thumbRes.fileId;
+            }
           }
         }
       } catch (err) {
@@ -2944,8 +3040,10 @@ export default function KarebaFeedFinal() {
         time: "Baru saja",
         text: finalDesc || "Momen spesial hari ini",
         img: finalMediaUrl,
+        images: currentMediaType === "image" && finalImages.length > 0 ? finalImages : undefined,
         thumbnail: finalThumbnailUrl,
         fileId: uploadedFileId,
+        fileIds: currentMediaType === "image" && uploadedFileIds.length > 0 ? uploadedFileIds : undefined,
         thumbFileId: uploadedThumbFileId,
         mediaType: currentMediaType,
         like: 0,
@@ -2969,8 +3067,10 @@ export default function KarebaFeedFinal() {
         title: postTitle,
         loc: finalLoc || "Sulawesi Tengah",
         img: finalMediaUrl,
+        images: currentMediaType === "image" && finalImages.length > 0 ? finalImages : undefined,
         thumbnail: finalThumbnailUrl,
         fileId: uploadedFileId,
+        fileIds: currentMediaType === "image" && uploadedFileIds.length > 0 ? uploadedFileIds : undefined,
         thumbFileId: uploadedThumbFileId,
         mediaType: currentMediaType,
         caption: finalDesc,
@@ -3061,6 +3161,33 @@ export default function KarebaFeedFinal() {
         setHighlightedPostId((cur) => (cur === feedId ? null : cur));
       }, 8000);
     })();
+  };
+
+  const handlePasteIntoComposer = async (target: "text" | "media") => {
+    const pasted = await readTextFromClipboard();
+    if (pasted === null) {
+      showToast("Tekan lama di kotak teks lalu pilih Tempel.");
+      const targetId = target === "text" ? "text-post-textarea" : "post-description-input";
+      document.getElementById(targetId)?.focus();
+      return;
+    }
+    const clean = pasted.trim();
+    if (!clean) {
+      showToast("Papan klip kosong, belum ada teks yang disalin.");
+      return;
+    }
+    if (target === "text") {
+      setTextPostContent((prev) => {
+        const prefix = prev.trim() ? `${prev.trimEnd()}\n` : "";
+        return `${prefix}${clean}`.slice(0, 3000);
+      });
+    } else {
+      setDescription((prev) => {
+        const prefix = prev.trim() ? `${prev.trimEnd()}\n` : "";
+        return `${prefix}${clean}`.slice(0, 3000);
+      });
+    }
+    showToast("Teks berhasil ditempel!");
   };
 
   // Handler Publikasi Papan Teks Kabar Warga (maks. 3000 huruf)
@@ -3373,15 +3500,17 @@ export default function KarebaFeedFinal() {
       deletePostFromFirestore(id);
     });
 
-    // 7. Hapus file gambar/video dari penyimpanan ImageKit CDN
+    // 7. Hapus semua file gambar/video dari penyimpanan ImageKit CDN
+    const fileIdsToDelete = new Set<string>();
     const targetFileId = fileId || feedMatch?.fileId || postMatch?.fileId;
-    if (targetFileId) {
-      deleteFromImageKit(targetFileId);
-    }
+    if (targetFileId) fileIdsToDelete.add(targetFileId);
+    (feedMatch?.fileIds || []).forEach((id) => { if (id) fileIdsToDelete.add(id); });
+    (postMatch?.fileIds || []).forEach((id) => { if (id) fileIdsToDelete.add(id); });
     const targetThumbFileId = thumbFileId || feedMatch?.thumbFileId || postMatch?.thumbFileId;
-    if (targetThumbFileId) {
-      deleteFromImageKit(targetThumbFileId);
-    }
+    if (targetThumbFileId) fileIdsToDelete.add(targetThumbFileId);
+    fileIdsToDelete.forEach((fid) => {
+      deleteFromImageKit(fid);
+    });
 
     setPostToDelete(null);
     showToast("Kabar berhasil di hapus");
@@ -3879,8 +4008,35 @@ export default function KarebaFeedFinal() {
           ref={fileInputRef}
           type="file"
           accept="image/*,video/*"
+          multiple
           className="hidden"
           onChange={handleFileSelect}
+        />
+        <input
+          id="multi-photo-file-input"
+          ref={photoGalleryInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={(e) => handleMultiPhotoSelect(e, false)}
+        />
+        <input
+          id="add-more-photos-input"
+          ref={addMorePhotosInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={(e) => handleMultiPhotoSelect(e, true)}
+        />
+        <input
+          id="video-file-input"
+          ref={videoInputRef}
+          type="file"
+          accept="video/*"
+          className="hidden"
+          onChange={handleVideoSelect}
         />
         <input
           id="custom-thumbnail-input"
@@ -4783,71 +4939,127 @@ export default function KarebaFeedFinal() {
         {selectedImage && (
           <>
             <section id="media-post-composer-card" className="w-full box-border bg-black p-3.5 sm:p-4 space-y-3">
-              {/* Pratinjau Foto/Video Bersih & Sederhana */}
-              <div id="composer-thumbnail-card" className="flex items-center flex-wrap gap-3 bg-neutral-950 p-2.5 rounded-xl border border-neutral-800">
-                {/* Kotak Foto / Video Terpilih (Tidak dapat diklik) */}
-                <div className="relative w-20 h-20 rounded-lg bg-neutral-900 overflow-hidden shrink-0 border border-neutral-800 shadow-2xs select-none">
-                  {selectedMediaType === "video" ? (
-                    selectedThumbnail ? (
+              {/* Pratinjau Foto (1-5 Foto) / Video Bersih & Sederhana */}
+              {selectedMediaType === "video" ? (
+                <div id="composer-thumbnail-card" className="flex items-center flex-wrap gap-3 bg-neutral-950 p-2.5 rounded-xl border border-neutral-800">
+                  <div className="relative w-20 h-20 rounded-lg bg-neutral-900 overflow-hidden shrink-0 border border-neutral-800 shadow-2xs select-none">
+                    {selectedThumbnail ? (
                       <img
                         src={selectedThumbnail}
-                        alt="Foto terpilih"
+                        alt="Video terpilih"
                         className="w-full h-full object-cover"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <Video className="w-6 h-6 text-neutral-400" />
                       </div>
-                    )
-                  ) : (
-                    <img
-                      src={selectedImage}
-                      alt="Foto terpilih"
-                      className="w-full h-full object-cover"
-                    />
-                  )}
-
-                  {selectedMediaType === "video" && (
+                    )}
                     <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] px-1.5 py-0.5 rounded flex items-center gap-1 font-mono shadow-xs backdrop-blur-xs">
                       <Video className="w-2.5 h-2.5 text-emerald-400" />
                       <span>{selectedVideoDuration ? formatDuration(selectedVideoDuration) : "00:00"}</span>
                     </span>
-                  )}
-                </div>
+                  </div>
 
-                {/* Keterangan & Tombol Ganti / Hapus */}
-                <div className="flex-1 min-w-[140px] space-y-1">
-                  <p className="text-xs font-semibold text-neutral-100 leading-snug">
-                    {selectedMediaType === "video"
-                      ? `Video siap dibagikan ${selectedVideoDuration ? `(${formatDuration(selectedVideoDuration)} / maks 01:00)` : "(Maks 60 dtk)"}`
-                      : "Foto siap dibagikan"}
-                  </p>
-                  <div className="flex items-center flex-wrap gap-x-3 gap-y-1 pt-1">
-                    <button
-                      type="button"
-                      onClick={handleGalleryClick}
-                      className="text-xs text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer"
-                    >
-                      {selectedMediaType === "video" ? "Ganti Video" : "Ganti Foto"}
-                    </button>
-                    <span className="text-neutral-600">•</span>
-                    <button
-                      id="delete-selected-image-btn"
-                      type="button"
-                      onClick={() => {
-                        setSelectedImage(null);
-                        setSelectedFile(null);
-                        setSelectedThumbnail(null);
-                        setSelectedVideoDuration(null);
-                        setDescription("");
-                      }}
-                      className="text-xs text-rose-400 hover:text-rose-300 font-semibold cursor-pointer"
-                    >
-                      Hapus
-                    </button>
+                  <div className="flex-1 min-w-[140px] space-y-1">
+                    <p className="text-xs font-semibold text-neutral-100 leading-snug">
+                      {`Video siap dibagikan ${selectedVideoDuration ? `(${formatDuration(selectedVideoDuration)} / maks 00:30)` : "(Maks 30 dtk)"}`}
+                    </p>
+                    <div className="flex items-center flex-wrap gap-x-3 gap-y-1 pt-1">
+                      <button
+                        type="button"
+                        onClick={openVideoPicker}
+                        className="text-xs text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer"
+                      >
+                        Ganti Video
+                      </button>
+                      <span className="text-neutral-600">•</span>
+                      <button
+                        id="delete-selected-image-btn"
+                        type="button"
+                        onClick={() => {
+                          setSelectedImages([]);
+                          setSelectedFile(null);
+                          setSelectedThumbnail(null);
+                          setSelectedVideoDuration(null);
+                          setDescription("");
+                        }}
+                        className="text-xs text-rose-400 hover:text-rose-300 font-semibold cursor-pointer"
+                      >
+                        Hapus
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
+              ) : (
+                <div id="composer-thumbnail-card" className="bg-neutral-950 p-2.5 rounded-xl border border-neutral-800 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-neutral-100">
+                      {selectedImages.length} / {MAX_PHOTOS_PER_POST} Foto siap dibagikan
+                    </p>
+                    <div className="flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleGalleryClick}
+                        className="text-xs text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer"
+                      >
+                        Ganti Semua
+                      </button>
+                      <span className="text-neutral-600">•</span>
+                      <button
+                        id="delete-selected-image-btn"
+                        type="button"
+                        onClick={() => {
+                          setSelectedImages([]);
+                          setSelectedFile(null);
+                          setSelectedThumbnail(null);
+                          setSelectedVideoDuration(null);
+                          setDescription("");
+                        }}
+                        className="text-xs text-rose-400 hover:text-rose-300 font-semibold cursor-pointer"
+                      >
+                        Hapus Semua
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+                    {selectedImages.map((imgUrl, idx) => (
+                      <div
+                        key={`selected-photo-${idx}`}
+                        className="relative w-20 h-20 rounded-lg bg-neutral-900 overflow-hidden shrink-0 border border-neutral-800 shadow-2xs select-none"
+                      >
+                        <img
+                          src={imgUrl}
+                          alt={`Foto terpilih ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedImages((prev) => prev.filter((_, i) => i !== idx));
+                          }}
+                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 hover:bg-rose-600 text-white flex items-center justify-center transition cursor-pointer shadow-sm"
+                          aria-label={`Hapus foto ${idx + 1}`}
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+
+                    {selectedImages.length < MAX_PHOTOS_PER_POST && (
+                      <button
+                        type="button"
+                        onClick={() => addMorePhotosInputRef.current?.click()}
+                        className="w-20 h-20 rounded-lg border border-dashed border-neutral-700 hover:border-emerald-500 bg-neutral-900/70 hover:bg-neutral-900 text-neutral-400 hover:text-emerald-400 flex flex-col items-center justify-center gap-1 shrink-0 transition cursor-pointer"
+                        aria-label="Tambah foto lagi"
+                      >
+                        <Plus className="w-5 h-5" />
+                        <span className="text-[10px] font-semibold">Tambah</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* Peringatan Pedoman Komunitas Bebas Asusila & Santun (100% Gratis) */}
               <div className="bg-emerald-950/40 border border-emerald-800/50 rounded-xl p-2.5 text-xs text-emerald-200 flex items-start gap-2 select-none">
@@ -4867,9 +5079,20 @@ export default function KarebaFeedFinal() {
                   <label htmlFor="post-description-input" className="text-xs font-bold text-neutral-200 flex items-center gap-1.5">
                     <PenLine className="w-3.5 h-3.5 text-emerald-400" /> Deskripsi Kabar:
                   </label>
-                  <span className={`text-[11px] font-semibold ${description.trim().length >= 99 ? "text-emerald-400" : "text-amber-400"}`}>
-                    {description.trim().length}/3000 {description.trim().length < 99 ? `(kurang ${99 - description.trim().length})` : "✓ Lolos (≥99 huruf)"}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handlePasteIntoComposer("media")}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-emerald-400 text-[10.5px] font-bold transition cursor-pointer active:scale-95"
+                      title="Tempel teks yang sudah disalin"
+                    >
+                      <ClipboardPaste className="w-3 h-3" />
+                      <span>Tempel</span>
+                    </button>
+                    <span className={`text-[11px] font-semibold ${description.trim().length >= 99 ? "text-emerald-400" : "text-amber-400"}`}>
+                      {description.trim().length}/3000 {description.trim().length < 99 ? `(kurang ${99 - description.trim().length})` : "✓ Lolos (≥99 huruf)"}
+                    </span>
+                  </div>
                 </div>
                 <textarea
                   id="post-description-input"
@@ -5264,7 +5487,22 @@ export default function KarebaFeedFinal() {
 
                           <div className="my-1 border-t border-neutral-800" />
 
-                          {/* 3. Salin Tautan */}
+                          {/* 3. Salin Teks Kabar */}
+                          <button
+                            id={`menu-copy-text-btn-${f.id}`}
+                            type="button"
+                            onClick={() => {
+                              copyTextToClipboard(f.text);
+                              showToast("Teks kabar berhasil disalin!");
+                              setActiveMenuPostId(null);
+                            }}
+                            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-neutral-800 transition cursor-pointer group"
+                          >
+                            <Copy className="w-4 h-4 shrink-0 text-neutral-300 transition-transform group-hover:scale-110" />
+                            <span className="text-xs font-medium text-neutral-200">Salin Teks</span>
+                          </button>
+
+                          {/* 4. Salin Tautan */}
                           <button
                             id={`menu-copy-btn-${f.id}`}
                             type="button"
@@ -5312,6 +5550,7 @@ export default function KarebaFeedFinal() {
                   <div id={`feed-post-media-${f.id}`} className="w-full scroll-mt-20 feed-media-wrapper" style={{ touchAction: "pan-y" }}>
                     <FeedMedia
                       src={f.img}
+                      images={f.images}
                       thumbnail={f.thumbnail}
                       alt={f.text}
                       description={f.text}
@@ -6930,7 +7169,7 @@ export default function KarebaFeedFinal() {
                     if (editingPost) {
                       editMediaInputRef.current?.click();
                     } else {
-                      openCustomGallery();
+                      openVideoPicker();
                     }
                   }}
                   className="w-full py-2.5 px-4 bg-[#00632B] hover:bg-[#004f22] active:scale-98 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
@@ -6969,7 +7208,7 @@ export default function KarebaFeedFinal() {
                     Bagikan Kabar Warga
                   </h3>
                   <p className="text-xs text-neutral-400 mt-0.5">
-                    Pilih sumber foto atau video yang ingin Anda unggah
+                    Pilih kamera, foto galeri (maks. 5 foto), atau unggah video
                   </p>
                 </div>
                 <button
@@ -6982,7 +7221,7 @@ export default function KarebaFeedFinal() {
                 </button>
               </div>
 
-              {/* 3 Pilihan Bersih & Jelas: Kamera, Galeri, atau Tulis Teks */}
+              {/* 3 Pilihan Bersih & Jelas: Kamera, Galeri Foto (Maks. 5), atau Video */}
               <div className="flex flex-wrap gap-2.5 pt-1">
                 {/* 1. Ambil dari Kamera Langsung */}
                 <button
@@ -7003,7 +7242,7 @@ export default function KarebaFeedFinal() {
                   </div>
                 </button>
 
-                {/* 2. Pilih dari Galeri HP */}
+                {/* 2. Pilih hingga 5 Foto dari Galeri HP */}
                 <button
                   id="choice-gallery-btn"
                   type="button"
@@ -7018,26 +7257,26 @@ export default function KarebaFeedFinal() {
                   </div>
                   <div className="text-center">
                     <p className="font-bold text-xs text-neutral-100">Galeri</p>
-                    <p className="text-[9.5px] text-neutral-400 mt-0.5">Foto/Video</p>
+                    <p className="text-[9.5px] text-neutral-400 mt-0.5">Maks. 5 foto</p>
                   </div>
                 </button>
 
-                {/* 3. Tulis Teks Kabar Saja (Batas 3000 Huruf) */}
+                {/* 3. Pilih atau Rekam Video Pendek */}
                 <button
-                  id="choice-text-btn"
+                  id="choice-video-btn"
                   type="button"
                   onClick={() => {
                     setIsMediaChoiceModalOpen(false);
-                    setIsTextPostModalOpen(true);
+                    openVideoPicker();
                   }}
                   className="flex-1 min-w-[84px] flex flex-col items-center justify-center p-3 bg-amber-950/50 hover:bg-amber-900/50 border border-amber-700/60 rounded-2xl gap-2 transition active:scale-95 cursor-pointer group"
                 >
                   <div className="w-11 h-11 rounded-full bg-[#E5A000] text-neutral-950 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-                    <PenLine className="w-5 h-5" strokeWidth={2.2} />
+                    <Video className="w-5 h-5" strokeWidth={2.2} />
                   </div>
                   <div className="text-center">
-                    <p className="font-bold text-xs text-neutral-100">Teks Saja</p>
-                    <p className="text-[9.5px] text-neutral-400 mt-0.5">Tanpa media</p>
+                    <p className="font-bold text-xs text-neutral-100">Video</p>
+                    <p className="text-[9.5px] text-neutral-400 mt-0.5">Maks. 30 detik</p>
                   </div>
                 </button>
               </div>
@@ -7057,7 +7296,7 @@ export default function KarebaFeedFinal() {
         {isTextPostModalOpen && (
           <div
             id="text-post-modal"
-            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 w-full max-w-[500px] mx-auto box-border animate-fade-in select-none"
+            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 w-full max-w-[500px] mx-auto box-border animate-fade-in"
             onClick={() => {
               if (!isPublishingTextPost) setIsTextPostModalOpen(false);
             }}
@@ -7070,7 +7309,7 @@ export default function KarebaFeedFinal() {
               <div className="w-10 h-1 bg-neutral-700 rounded-full mx-auto sm:hidden" />
 
               {/* Header Papan Tulis Kabar */}
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-800">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-800 select-none">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <div className="w-9 h-9 rounded-full bg-[#00632B] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
                     {initial}
@@ -7108,13 +7347,25 @@ export default function KarebaFeedFinal() {
                   <label htmlFor="text-post-textarea" className="font-bold text-neutral-200 flex items-center gap-1.5">
                     <PenLine className="w-3.5 h-3.5 text-emerald-400" /> Teks Kabar Warga:
                   </label>
-                  <span className={`text-[11px] font-mono font-semibold ${
-                    textPostContent.trim().length >= 99
-                      ? "text-emerald-400 font-bold"
-                      : "text-amber-400 font-semibold"
-                  }`}>
-                    {textPostContent.trim().length}/3000 {textPostContent.trim().length >= 99 ? "✓ (Minimal 99 tercapai)" : `(Kurang ${99 - textPostContent.trim().length} huruf)`}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      id="paste-text-post-btn"
+                      type="button"
+                      onClick={() => handlePasteIntoComposer("text")}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-emerald-400 text-[11px] font-bold transition cursor-pointer active:scale-95"
+                      title="Tempel teks yang sudah disalin"
+                    >
+                      <ClipboardPaste className="w-3.5 h-3.5" />
+                      <span>Tempel</span>
+                    </button>
+                    <span className={`text-[11px] font-mono font-semibold ${
+                      textPostContent.trim().length >= 99
+                        ? "text-emerald-400 font-bold"
+                        : "text-amber-400 font-semibold"
+                    }`}>
+                      {textPostContent.trim().length}/3000 {textPostContent.trim().length >= 99 ? "✓ (Minimal 99 tercapai)" : `(Kurang ${99 - textPostContent.trim().length} huruf)`}
+                    </span>
+                  </div>
                 </div>
                 <textarea
                   id="text-post-textarea"

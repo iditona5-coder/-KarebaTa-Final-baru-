@@ -89,16 +89,16 @@ export const ExpandablePostText: React.FC<ExpandablePostTextProps> = ({
         onClick={() => {
           if (isInteractive) onToggle();
         }}
-        className={`select-none ${isInteractive ? "cursor-pointer group" : ""}`}
+        className={isInteractive ? "cursor-pointer group" : ""}
       >
         <h3
           ref={textRef as React.RefObject<HTMLHeadingElement>}
-          className={`text-xl sm:text-2xl font-bold text-neutral-100 tracking-tight leading-snug whitespace-pre-wrap break-words transition-all ${clampClass}`}
+          className={`text-xl sm:text-2xl font-bold text-neutral-100 tracking-tight leading-snug whitespace-pre-wrap break-words select-text transition-all ${clampClass}`}
         >
           {text}
         </h3>
         {isInteractive && (
-          <span className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 mt-1 inline-block">
+          <span className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 mt-1 inline-block select-none">
             {isExpanded ? "Tampilkan lebih sedikit" : "selengkapnya"}
           </span>
         )}
@@ -112,16 +112,16 @@ export const ExpandablePostText: React.FC<ExpandablePostTextProps> = ({
       onClick={() => {
         if (isInteractive) onToggle();
       }}
-      className={`select-none ${isInteractive ? "cursor-pointer group" : ""}`}
+      className={isInteractive ? "cursor-pointer group" : ""}
     >
       <h3
         ref={textRef as React.RefObject<HTMLHeadingElement>}
-        className={`text-[clamp(18px,5vw,22px)] font-bold text-neutral-100 tracking-tight leading-snug whitespace-pre-wrap break-words transition-all ${clampClass}`}
+        className={`text-[clamp(18px,5vw,22px)] font-bold text-neutral-100 tracking-tight leading-snug whitespace-pre-wrap break-words select-text transition-all ${clampClass}`}
       >
         {text}
       </h3>
       {isInteractive && (
-        <span className="text-[clamp(14px,3.8vw,16px)] font-bold text-emerald-400 hover:text-emerald-300 mt-1.5 inline-block">
+        <span className="text-[clamp(14px,3.8vw,16px)] font-bold text-emerald-400 hover:text-emerald-300 mt-1.5 inline-block select-none">
           {isExpanded ? "Tampilkan lebih sedikit" : "selengkapnya"}
         </span>
       )}

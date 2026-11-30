@@ -14,6 +14,9 @@ import {
   RefreshCw,
   WifiOff,
   Gift,
+  ChevronLeft,
+  ChevronRight,
+  Images,
 } from "lucide-react";
 import { extractVideoThumbnail } from "../utils/thumbnail";
 import { isMediaCached, markMediaCached, preloadImage } from "../utils/mediaPreloader";
@@ -34,6 +37,7 @@ export interface MediaAuthorInfo {
 
 interface FeedMediaProps {
   src: string;
+  images?: string[];
   thumbnail?: string;
   alt?: string;
   description?: string;
@@ -46,6 +50,7 @@ interface FeedMediaProps {
 
 export const FeedMedia: React.FC<FeedMediaProps> = ({
   src,
+  images,
   thumbnail,
   alt = "Konten media",
   description,
@@ -55,8 +60,15 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
   showGiftButton = false,
   onOpenGift,
 }) => {
+  const galleryImages = React.useMemo(() => {
+    const raw = images && images.length > 0 ? images : [src];
+    return raw.filter((u): u is string => typeof u === "string" && u.trim().length > 0);
+  }, [images, src]);
+
+  const primarySrc = galleryImages[0] || src;
+
   // Jika src kosong atau tidak valid, jangan render elemen img/video sama sekali
-  if (!src || !src.trim()) {
+  if (!primarySrc || !primarySrc.trim()) {
     return null;
   }
 
@@ -78,6 +90,8 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
   const [isBuffering, setIsBuffering] = useState(false);
   const [hasVideoError, setHasVideoError] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const fsTouchStartRef = useRef<{ x: number; y: number } | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   // Sumber URL video aktif (dinormalisasi dengan ?tr=orig-true jika ImageKit agar tidak 403)
@@ -116,16 +130,21 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
   const [isImageReady, setIsImageReady] = useState(() => isMediaCached(src));
 
   useEffect(() => {
-    if (!isVideo && src) {
-      if (isMediaCached(src)) {
+    if (!isVideo && galleryImages.length > 0) {
+      if (isMediaCached(primarySrc)) {
         setIsImageReady(true);
       } else {
-        preloadImage(src).then(() => {
+        preloadImage(primarySrc).then(() => {
           setIsImageReady(true);
         });
       }
+      galleryImages.slice(1).forEach((imgUrl) => {
+        if (!isMediaCached(imgUrl)) {
+          void preloadImage(imgUrl);
+        }
+      });
     }
-  }, [isVideo, src]);
+  }, [isVideo, primarySrc, galleryImages]);
 
   // Poster / Thumbnail khusus video agar tidak blank di HP / browser
   const [posterUrl, setPosterUrl] = useState<string | undefined>(thumbnail);
@@ -369,7 +388,7 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
   // SISTEM BUKA FULL SCREEN DENGAN DETEKSI TAP KETAT
   // Mencegah 100% fullscreen terbuka tidak sengaja saat pengguna sedang scrolling
   // =========================================================================
-  const openFullscreen = () => {
+  const openFullscreen = (startIndex = 0) => {
     if (isDraggingMediaRef.current || Date.now() < blockClickUntilRef.current || isScrollInteractionBlocked()) {
       return;
     }
@@ -382,6 +401,8 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
         setFsDuration(videoRef.current.duration);
       }
     }
+    const safeIdx = Math.max(0, Math.min(startIndex, Math.max(0, galleryImages.length - 1)));
+    setActivePhotoIndex(safeIdx);
     setFsIsMuted(false);
     setFsIsPlaying(true);
     setIsFullscreen(true);
@@ -417,6 +438,12 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         closeFullscreen();
+      } else if (!isVideo && galleryImages.length > 1) {
+        if (e.key === "ArrowRight") {
+          setActivePhotoIndex((prev) => (prev + 1) % galleryImages.length);
+        } else if (e.key === "ArrowLeft") {
+          setActivePhotoIndex((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -426,7 +453,7 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
       document.documentElement.style.overflow = "";
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isFullscreen]);
+  }, [isFullscreen, isVideo, galleryImages.length]);
 
   // Sinkronkan video saat fullscreen terbuka
   useEffect(() => {
@@ -504,20 +531,47 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={closeFullscreen}
-            className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition active:scale-90 cursor-pointer shrink-0"
-            aria-label="Tutup Layar Penuh"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {!isVideo && galleryImages.length > 1 && (
+              <span className="px-2.5 py-1 rounded-full bg-white/15 text-xs font-bold text-white tabular-nums">
+                {activePhotoIndex + 1} / {galleryImages.length}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={closeFullscreen}
+              className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition active:scale-90 cursor-pointer shrink-0"
+              aria-label="Tutup Layar Penuh"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </header>
 
         {/* Media Tengah: Gambar atau Video */}
         <div
           className="flex-1 w-full min-h-0 relative flex items-center justify-center overflow-hidden p-2 cursor-pointer"
           onClick={closeFullscreen}
+          onTouchStart={(e) => {
+            if (!isVideo && galleryImages.length > 1 && e.touches.length === 1) {
+              fsTouchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }
+          }}
+          onTouchEnd={(e) => {
+            if (!isVideo && galleryImages.length > 1 && fsTouchStartRef.current && e.changedTouches.length > 0) {
+              const dx = e.changedTouches[0].clientX - fsTouchStartRef.current.x;
+              const dy = e.changedTouches[0].clientY - fsTouchStartRef.current.y;
+              fsTouchStartRef.current = null;
+              if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                e.stopPropagation();
+                if (dx < 0) {
+                  setActivePhotoIndex((prev) => (prev + 1) % galleryImages.length);
+                } else {
+                  setActivePhotoIndex((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
+                }
+              }
+            }
+          }}
         >
           {isVideo ? (
             <video
@@ -551,15 +605,75 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
               }}
             />
           ) : (
-            <img
-              src={src}
-              alt={alt}
-              draggable={false}
-              className="max-w-full max-h-full object-contain drop-shadow-md select-none pointer-events-auto"
-              onClick={(e) => e.stopPropagation()}
-            />
+            <>
+              <img
+                src={galleryImages[activePhotoIndex] || primarySrc}
+                alt={`${alt} (${activePhotoIndex + 1}/${galleryImages.length})`}
+                draggable={false}
+                className="max-w-full max-h-full object-contain drop-shadow-md select-none pointer-events-auto"
+                onClick={(e) => e.stopPropagation()}
+              />
+
+              {galleryImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActivePhotoIndex((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
+                    }}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-black/85 border border-white/15 text-white flex items-center justify-center transition active:scale-90 cursor-pointer z-20"
+                    aria-label="Foto sebelumnya"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActivePhotoIndex((prev) => (prev + 1) % galleryImages.length);
+                    }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-black/85 border border-white/15 text-white flex items-center justify-center transition active:scale-90 cursor-pointer z-20"
+                    aria-label="Foto berikutnya"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+            </>
           )}
         </div>
+
+        {/* Strip Navigasi Foto Bawah (Khusus Multi-Foto > 1) */}
+        {!isVideo && galleryImages.length > 1 && (
+          <footer
+            className="w-full max-w-[500px] mx-auto box-border px-3.5 py-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-black/90 via-black/60 to-transparent z-20 shrink-0 flex flex-col items-center gap-2.5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-center gap-2 overflow-x-auto max-w-full py-0.5">
+              {galleryImages.map((imgUrl, idx) => (
+                <button
+                  key={`${imgUrl}-${idx}`}
+                  type="button"
+                  onClick={() => setActivePhotoIndex(idx)}
+                  className={`w-11 h-11 rounded-lg overflow-hidden shrink-0 border-2 transition cursor-pointer ${
+                    idx === activePhotoIndex
+                      ? "border-emerald-400 scale-105 shadow-md"
+                      : "border-white/20 opacity-55 hover:opacity-90"
+                  }`}
+                  aria-label={`Lihat foto ${idx + 1}`}
+                >
+                  <img
+                    src={imgUrl}
+                    alt={`Miniatur ${idx + 1}`}
+                    draggable={false}
+                    className="w-full h-full object-cover pointer-events-none"
+                  />
+                </button>
+              ))}
+            </div>
+          </footer>
+        )}
 
         {/* Kontrol Bawah Video (Hanya tampil jika video) */}
         {isVideo && (
@@ -789,7 +903,137 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
   }
 
   // =========================================================================
-  // 2. KONTEN FOTO INLINE (Langsung Tampil Instan Seperti Alur FB)
+  // 2. KONTEN MULTI-FOTO ALA FACEBOOK (2 - 5 FOTO KOLASE RAPI)
+  // =========================================================================
+  if (galleryImages.length > 1) {
+    const count = galleryImages.length;
+    const renderTile = (imgUrl: string, idx: number, extraClass = "", extraOverlay?: React.ReactNode) => (
+      <div
+        key={`${imgUrl}-${idx}`}
+        role="button"
+        tabIndex={0}
+        onPointerDown={handleMediaPointerDown}
+        onPointerMove={handleMediaPointerMove}
+        onPointerUp={handleMediaPointerUp}
+        onPointerCancel={handleMediaPointerCancel}
+        onClick={(e) => {
+          if (
+            isDraggingMediaRef.current ||
+            Date.now() < blockClickUntilRef.current ||
+            isScrollInteractionBlocked()
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          openFullscreen(idx);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openFullscreen(idx);
+          }
+        }}
+        className={`relative overflow-hidden bg-neutral-900 cursor-pointer select-none group ${extraClass}`}
+        style={{ touchAction: "pan-y" }}
+      >
+        <img
+          src={imgUrl}
+          alt={`${alt} (${idx + 1}/${count})`}
+          loading="eager"
+          decoding="async"
+          draggable={false}
+          onContextMenu={(e) => e.preventDefault()}
+          onLoad={() => markMediaCached(imgUrl)}
+          className="w-full h-full object-cover object-center block select-none pointer-events-none transition-transform duration-200 group-hover:scale-[1.02]"
+          style={{ WebkitTouchCallout: "none", touchAction: "pan-y" }}
+        />
+        {extraOverlay}
+      </div>
+    );
+
+    return (
+      <>
+        <div
+          className={`w-full relative overflow-hidden bg-black select-none feed-media-wrapper ${className}`}
+          style={{ width: "100%", minWidth: "100%", touchAction: "pan-y" }}
+        >
+          {count === 2 && (
+            <div className="grid grid-cols-2 gap-[2px] w-full h-[260px] sm:h-[300px] bg-black">
+              {galleryImages.slice(0, 2).map((imgUrl, idx) => renderTile(imgUrl, idx))}
+            </div>
+          )}
+
+          {count === 3 && (
+            <div className="grid grid-cols-2 grid-rows-2 gap-[2px] w-full h-[300px] sm:h-[340px] bg-black">
+              {renderTile(galleryImages[0], 0, "row-span-2")}
+              {renderTile(galleryImages[1], 1)}
+              {renderTile(galleryImages[2], 2)}
+            </div>
+          )}
+
+          {count === 4 && (
+            <div className="grid grid-cols-2 grid-rows-2 gap-[2px] w-full h-[320px] sm:h-[360px] bg-black">
+              {galleryImages.slice(0, 4).map((imgUrl, idx) => renderTile(imgUrl, idx))}
+            </div>
+          )}
+
+          {count >= 5 && (
+            <div className="flex flex-col gap-[2px] w-full h-[320px] sm:h-[360px] bg-black">
+              <div className="grid grid-cols-2 gap-[2px] flex-1 min-h-0">
+                {renderTile(galleryImages[0], 0)}
+                {renderTile(galleryImages[1], 1)}
+              </div>
+              <div className="grid grid-cols-3 gap-[2px] flex-1 min-h-0">
+                {renderTile(galleryImages[2], 2)}
+                {renderTile(galleryImages[3], 3)}
+                {renderTile(
+                  galleryImages[4],
+                  4,
+                  "",
+                  count > 5 ? (
+                    <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white font-extrabold text-xl">
+                      +{count - 5}
+                    </div>
+                  ) : undefined
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Badge Jumlah Foto di Sudut Kanan Atas */}
+          <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-xs text-white text-[11px] font-bold flex items-center gap-1 shadow-md z-10 pointer-events-none">
+            <Images className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span>{count} Foto</span>
+          </div>
+
+          {/* Tombol Pa'bere di Bawah Sudut Kiri Media */}
+          {showGiftButton && onOpenGift && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenGift();
+              }}
+              onPointerDown={(e) => e.stopPropagation()}
+              onPointerUp={(e) => e.stopPropagation()}
+              className="absolute bottom-3 left-3 px-3 py-1.5 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur-xs transition z-10 cursor-pointer shadow-md pointer-events-auto flex items-center gap-1.5 text-xs font-semibold active:scale-95"
+              aria-label="Pa'bere"
+            >
+              <Gift className="w-3.5 h-3.5 text-white shrink-0" />
+              <span>Pa'bere</span>
+            </button>
+          )}
+        </div>
+
+        {/* Modal Fullscreen Swipeable */}
+        {renderFullscreenModal()}
+      </>
+    );
+  }
+
+  // =========================================================================
+  // 3. KONTEN FOTO TUNGGAL INLINE (Langsung Tampil Instan Seperti Alur FB)
   // =========================================================================
   return (
     <>
@@ -815,11 +1059,11 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
             e.stopPropagation();
             return;
           }
-          openFullscreen();
+          openFullscreen(0);
         }}
       >
         <img
-          src={src}
+          src={primarySrc}
           alt={alt}
           loading="eager"
           decoding="async"

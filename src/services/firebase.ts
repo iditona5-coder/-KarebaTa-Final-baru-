@@ -117,8 +117,20 @@ export async function savePostToFirestore(feedItem: FeedItem, postItem: PostItem
       time: feedItem.time || postItem.createdAt || 'Baru saja',
       text: feedItem.text || postItem.title || postItem.caption || 'Momen spesial hari ini',
       img: feedItem.img || postItem.img || '',
+      images:
+        Array.isArray(feedItem.images) && feedItem.images.length > 0
+          ? feedItem.images
+          : Array.isArray(postItem.images) && postItem.images.length > 0
+          ? postItem.images
+          : undefined,
       thumbnail: feedItem.thumbnail || postItem.thumbnail || '',
       fileId: feedItem.fileId || postItem.fileId || '',
+      fileIds:
+        Array.isArray(feedItem.fileIds) && feedItem.fileIds.length > 0
+          ? feedItem.fileIds
+          : Array.isArray(postItem.fileIds) && postItem.fileIds.length > 0
+          ? postItem.fileIds
+          : undefined,
       thumbFileId: feedItem.thumbFileId || postItem.thumbFileId || '',
       mediaType: feedItem.mediaType || postItem.mediaType || 'image',
       like: Number(feedItem.like) || 0,
@@ -173,8 +185,10 @@ export const parsePostDoc = (docSnap: any): FeedItem => {
     time: data.time || 'Baru saja',
     text: data.text || '',
     img: data.img || '',
+    images: Array.isArray(data.images) && data.images.length > 0 ? data.images : undefined,
     thumbnail: data.thumbnail,
     fileId: data.fileId,
+    fileIds: Array.isArray(data.fileIds) && data.fileIds.length > 0 ? data.fileIds : undefined,
     thumbFileId: data.thumbFileId,
     mediaType: data.mediaType || 'image',
     like: Number(data.like) || 0,
@@ -1975,9 +1989,11 @@ export async function updatePostInFirestore(
     text: string;
     location?: string;
     img?: string;
+    images?: string[];
     thumbnail?: string;
     mediaType?: "image" | "video";
     fileId?: string;
+    fileIds?: string[];
     thumbFileId?: string;
   }
 ): Promise<boolean> {
@@ -2000,9 +2016,11 @@ export async function updatePostInFirestore(
 
     if (updates.img !== undefined) {
       payload.img = updates.img;
+      payload.images = updates.images ?? (updates.img ? [updates.img] : []);
       payload.mediaType = updates.mediaType || "image";
       payload.thumbnail = updates.thumbnail ?? "";
       payload.fileId = updates.fileId ?? "";
+      payload.fileIds = updates.fileIds ?? (updates.fileId ? [updates.fileId] : []);
       payload.thumbFileId = updates.thumbFileId ?? "";
     }
 

@@ -24,3 +24,14 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
     return false;
   }
 }
+
+export async function readTextFromClipboard(): Promise<string | null> {
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.readText) {
+      const text = await navigator.clipboard.readText();
+      return text;
+    }
+  } catch {}
+  return null;
+}
+

@@ -20,8 +20,10 @@ export interface PostItem {
   title: string;
   loc: string;
   img: string;
+  images?: string[];
   thumbnail?: string;
   fileId?: string;
+  fileIds?: string[];
   thumbFileId?: string;
   mediaType?: "image" | "video";
   caption?: string;
@@ -72,8 +74,10 @@ export interface FeedItem {
   time: string;
   text: string;
   img: string;
+  images?: string[];
   thumbnail?: string;
   fileId?: string;
+  fileIds?: string[];
   thumbFileId?: string;
   mediaType?: "image" | "video";
   like: number;
