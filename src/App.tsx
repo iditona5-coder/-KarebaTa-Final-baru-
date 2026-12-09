@@ -4082,12 +4082,21 @@ export default function KarebaFeedFinal() {
           >
             {isSearchOpen ? (
               /* SAAT PENCARIAN AKTIF: LOGO, ICON KAMERA, DAN ICON MEDIA HILANG, TAMPIL BAR PENCARIAN BERSIH */
-              <div className="w-full flex items-center flex-wrap gap-2 py-0.5 animate-fade-in min-w-0">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const input = e.currentTarget.querySelector("input");
+                  input?.blur();
+                }}
+                className="w-full flex items-center flex-wrap gap-2 py-0.5 animate-fade-in min-w-0"
+              >
                 <div className="flex-1 min-w-[150px] flex items-center gap-2 bg-neutral-900 rounded-full px-3 sm:px-3.5 py-1.5 border border-neutral-700 focus-within:border-emerald-500 focus-within:bg-neutral-950 transition">
                   <Search className="w-4 h-4 text-neutral-400 shrink-0" />
                   <input
                     id="header-search-input"
-                    type="text"
+                    type="search"
+                    enterKeyHint="search"
+                    inputMode="search"
                     autoFocus
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -4121,7 +4130,7 @@ export default function KarebaFeedFinal() {
                 >
                   Batal
                 </button>
-              </div>
+              </form>
             ) : (
               /* SAAT PENCARIAN TIDAK AKTIF: LOGO DI KIRI, ICON PENCARIAN DI KANAN DENGAN RUANG LEGA */
               <>
@@ -7231,9 +7240,9 @@ export default function KarebaFeedFinal() {
                     setIsMediaChoiceModalOpen(false);
                     openCamera();
                   }}
-                  className="flex-1 min-w-[84px] flex flex-col items-center justify-center p-3 bg-emerald-950/50 hover:bg-emerald-900/50 border border-emerald-700/60 rounded-2xl gap-2 transition active:scale-95 cursor-pointer group"
+                  className="flex-1 min-w-[84px] flex flex-col items-center justify-center p-3 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 rounded-2xl gap-2 transition active:scale-95 cursor-pointer group"
                 >
-                  <div className="w-11 h-11 rounded-full bg-[#00632B] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                  <div className="w-11 h-11 rounded-full bg-neutral-800 text-white border border-neutral-700 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
                     <CameraIcon className="w-5 h-5" strokeWidth={2.2} />
                   </div>
                   <div className="text-center">
@@ -7269,9 +7278,9 @@ export default function KarebaFeedFinal() {
                     setIsMediaChoiceModalOpen(false);
                     openVideoPicker();
                   }}
-                  className="flex-1 min-w-[84px] flex flex-col items-center justify-center p-3 bg-amber-950/50 hover:bg-amber-900/50 border border-amber-700/60 rounded-2xl gap-2 transition active:scale-95 cursor-pointer group"
+                  className="flex-1 min-w-[84px] flex flex-col items-center justify-center p-3 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 rounded-2xl gap-2 transition active:scale-95 cursor-pointer group"
                 >
-                  <div className="w-11 h-11 rounded-full bg-[#E5A000] text-neutral-950 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                  <div className="w-11 h-11 rounded-full bg-neutral-800 text-white border border-neutral-700 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
                     <Video className="w-5 h-5" strokeWidth={2.2} />
                   </div>
                   <div className="text-center">
