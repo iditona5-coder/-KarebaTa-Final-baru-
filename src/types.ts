@@ -62,6 +62,8 @@ export interface CommentItem {
   time: string;
   likes?: number;
   isLiked?: boolean;
+  parentId?: string;
+  replyToUser?: string;
 }
 
 export interface FeedItem {

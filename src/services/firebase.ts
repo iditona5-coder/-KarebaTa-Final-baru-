@@ -32,6 +32,7 @@ import {
   Firestore
 } from 'firebase/firestore';
 import { 
+  initializeAuth,
   getAuth, 
   Auth, 
   GoogleAuthProvider, 
@@ -41,8 +42,9 @@ import {
   createUserWithEmailAndPassword,
   signOut, 
   onAuthStateChanged, 
-  setPersistence,
+  indexedDBLocalPersistence,
   browserLocalPersistence,
+  browserPopupRedirectResolver,
   User 
 } from 'firebase/auth';
 export type { User };
@@ -92,10 +94,19 @@ export const db: Firestore = (() => {
   }
 })();
 
-export const auth: Auth = getAuth(app);
-if (typeof window !== "undefined") {
-  setPersistence(auth, browserLocalPersistence).catch(() => {});
-}
+export const auth: Auth = (() => {
+  if (typeof window !== 'undefined') {
+    try {
+      return initializeAuth(app, {
+        persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+        popupRedirectResolver: browserPopupRedirectResolver,
+      });
+    } catch {
+      return getAuth(app);
+    }
+  }
+  return getAuth(app);
+})();
 
 /**
  * Menyimpan postingan baru ke koleksi 'posts' di Firestore
@@ -402,6 +413,56 @@ export async function updatePostCommentsInFirestore(postId: string, comments: Co
   }
 }
 
+export async function toggleCommentLikeInFirestore(
+  postId: string,
+  commentId: string,
+  isNowLiked: boolean
+): Promise<boolean> {
+  if (!db || !postId || !commentId) return false;
+  try {
+    const postRef = doc(db, 'posts', postId);
+    await runTransaction(db, async (tx: Transaction) => {
+      const snap = await tx.get(postRef);
+      if (!snap.exists()) return;
+      const data = snap.data();
+      const existingComments: CommentItem[] = Array.isArray(data.comments) ? data.comments : [];
+      const updated = existingComments.map((c) => {
+        if (c.id !== commentId) return c;
+        const cur = c.likes ?? 0;
+        return {
+          ...c,
+          isLiked: isNowLiked,
+          likes: isNowLiked ? cur + 1 : Math.max(0, cur - 1),
+        };
+      });
+      tx.update(postRef, { comments: updated });
+    });
+    return true;
+  } catch (error) {
+    console.warn('[Firebase] Gagal memperbarui suka komentar:', error);
+    return false;
+  }
+}
+
+export async function deleteCommentFromFirestore(postId: string, commentId: string): Promise<boolean> {
+  if (!db || !postId || !commentId) return false;
+  try {
+    const postRef = doc(db, 'posts', postId);
+    await runTransaction(db, async (tx: Transaction) => {
+      const snap = await tx.get(postRef);
+      if (!snap.exists()) return;
+      const data = snap.data();
+      const existingComments: CommentItem[] = Array.isArray(data.comments) ? data.comments : [];
+      const remaining = existingComments.filter((c) => c.id !== commentId);
+      tx.update(postRef, { comments: remaining });
+    });
+    return true;
+  } catch (error) {
+    console.warn('[Firebase] Gagal menghapus komentar di Firestore:', error);
+    return false;
+  }
+}
+
 /**
  * Menambahkan jumlah share (bagikan) ke postingan di Firestore
  */
@@ -458,12 +519,95 @@ export async function deletePostFromFirestore(postId: string): Promise<boolean> 
 
 export const PRIMARY_ADMIN_EMAIL = "iditona5@gmail.com";
 
-// Penyimpanan sesi simulasi untuk mode pratinjau (otomatis terhapus saat keluar/tutup browser)
+const SAVED_AUTH_USER_KEY = "karebata_saved_auth_user";
+
+function buildRestoredUser(data: {
+  uid: string;
+  email?: string | null;
+  displayName?: string | null;
+  photoURL?: string | null;
+}): User {
+  return {
+    uid: data.uid,
+    email: data.email || null,
+    displayName: data.displayName || null,
+    photoURL: data.photoURL || null,
+    emailVerified: true,
+    isAnonymous: false,
+    metadata: {} as any,
+    providerData: [],
+    refreshToken: "",
+    tenantId: null,
+    delete: async () => {},
+    getIdToken: async () => "",
+    getIdTokenResult: async () => ({} as any),
+    reload: async () => {},
+    toJSON: () => ({}),
+    phoneNumber: null,
+    providerId: "google.com",
+  } as unknown as User;
+}
+
+export function saveCachedAuthUser(user: User | null): void {
+  if (typeof window === "undefined" || !user?.uid) return;
+  try {
+    localStorage.setItem(
+      SAVED_AUTH_USER_KEY,
+      JSON.stringify({
+        uid: user.uid,
+        email: user.email || "",
+        displayName: user.displayName || "",
+        photoURL: user.photoURL || null,
+      })
+    );
+    localStorage.setItem("karebata_is_logged_in", "true");
+    localStorage.setItem("karebata_active_uid", user.uid);
+    if (user.email) {
+      localStorage.setItem("karebata_active_email", user.email.toLowerCase());
+    }
+  } catch {}
+}
+
+export function clearCachedAuthUser(): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(SAVED_AUTH_USER_KEY);
+  } catch {}
+}
+
+export function getSavedCachedAuthUser(): User | null {
+  if (typeof window === "undefined") return null;
+  try {
+    if (localStorage.getItem("karebata_is_logged_in") !== "true") return null;
+    const raw = localStorage.getItem(SAVED_AUTH_USER_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.uid === "string" && parsed.uid.trim()) {
+        return buildRestoredUser(parsed);
+      }
+    }
+    const fallbackUid = localStorage.getItem("karebata_active_uid");
+    const fallbackEmail = localStorage.getItem("karebata_active_email");
+    if (fallbackUid && fallbackUid.trim()) {
+      return buildRestoredUser({
+        uid: fallbackUid.trim(),
+        email: fallbackEmail || null,
+        displayName: localStorage.getItem("karebata_username") || null,
+      });
+    }
+  } catch {}
+  return null;
+}
+
+// Penyimpanan sesi simulasi untuk mode pratinjau (tetap tersimpan sampai pengguna klik Keluar)
 let currentSimulatedUser: User | null = null;
 const authSubscribers: Array<(user: User | null) => void> = [];
 
 try {
-  const savedSimulated = typeof window !== "undefined" ? sessionStorage.getItem("karebata_simulated_user") : null;
+  const savedSimulated =
+    typeof window !== "undefined"
+      ? localStorage.getItem("karebata_simulated_user") || sessionStorage.getItem("karebata_simulated_user")
+      : null;
   if (savedSimulated) {
     currentSimulatedUser = JSON.parse(savedSimulated);
   }
@@ -509,8 +653,10 @@ export function loginAsSimulatedUser(email: string = PRIMARY_ADMIN_EMAIL, displa
 
   currentSimulatedUser = simUser;
   try {
-    sessionStorage.setItem("karebata_simulated_user", JSON.stringify(simUser));
-    localStorage.removeItem("karebata_simulated_user");
+    const serialized = JSON.stringify(simUser);
+    sessionStorage.setItem("karebata_simulated_user", serialized);
+    localStorage.setItem("karebata_simulated_user", serialized);
+    saveCachedAuthUser(simUser);
   } catch {}
   notifyAuthSubscribers(simUser);
   return simUser;
@@ -532,17 +678,14 @@ export async function loginWithGoogle(): Promise<{ user: User | null; error?: st
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     
-    // Panggil signInWithPopup secara langsung dari gesture user tanpa menunggu await setPersistence
-    // untuk mencegah timeout internal SDK dan browser popup blocking
+    // Panggil signInWithPopup secara langsung dari gesture user untuk mencegah popup blocking
     const result = await signInWithPopup(auth, provider);
-    
-    // Set persistence secara background setelah popup berhasil
-    setPersistence(auth, browserLocalPersistence).catch(() => {});
 
     currentSimulatedUser = null;
     try {
       sessionStorage.removeItem("karebata_simulated_user");
       localStorage.removeItem("karebata_simulated_user");
+      saveCachedAuthUser(result.user);
     } catch {}
     notifyAuthSubscribers(result.user);
     return { user: result.user };
@@ -587,6 +730,7 @@ export async function logoutUser(): Promise<boolean> {
       localStorage.removeItem("karebata_active_uid");
       localStorage.removeItem("karebata_active_email");
       localStorage.removeItem("karebata_is_logged_in");
+      clearCachedAuthUser();
     } catch {}
     notifyAuthSubscribers(null);
     await signOut(auth);
@@ -602,9 +746,17 @@ export async function logoutUser(): Promise<boolean> {
  */
 export function subscribeToAuth(callback: (user: User | null) => void): () => void {
   authSubscribers.push(callback);
-  // Segera kirimkan user simulasi jika ada
+  // Segera kirimkan user simulasi atau sesi tersimpan jika sudah ada
   if (currentSimulatedUser) {
     callback(currentSimulatedUser);
+  } else if (auth.currentUser) {
+    saveCachedAuthUser(auth.currentUser);
+    callback(auth.currentUser);
+  } else {
+    const cachedUser = getSavedCachedAuthUser();
+    if (cachedUser) {
+      callback(cachedUser);
+    }
   }
 
   const unsubscribeFirebase = onAuthStateChanged(auth, (firebaseUser) => {
@@ -612,10 +764,16 @@ export function subscribeToAuth(callback: (user: User | null) => void): () => vo
       currentSimulatedUser = null;
       try {
         localStorage.removeItem("karebata_simulated_user");
+        saveCachedAuthUser(firebaseUser);
       } catch {}
       callback(firebaseUser);
     } else if (!currentSimulatedUser) {
-      callback(null);
+      const cachedUser = getSavedCachedAuthUser();
+      if (cachedUser) {
+        callback(cachedUser);
+      } else {
+        callback(null);
+      }
     }
   });
 
@@ -967,7 +1125,7 @@ export async function checkRegisteredUser(
       }
     }
 
-    // 4. Query koleksi users jika dokumen UID/email langsung belum ada
+    // 4. Query koleksi users berdasarkan email atau uid
     if (cleanEmail) {
       const q = query(collection(db, 'users'), where('email', '==', cleanEmail), limit(1));
       const qSnap = await getDocs(q);
@@ -978,6 +1136,21 @@ export async function checkRegisteredUser(
           const cleanUname = uname.trim().slice(0, 13);
           localStorage.setItem(`karebata_registered_${cleanEmail}`, cleanUname);
           if (cleanUid) localStorage.setItem(`karebata_custom_username_${cleanUid}`, cleanUname);
+          return { isRegistered: true, username: cleanUname };
+        }
+      }
+    }
+
+    if (cleanUid) {
+      const qUid = query(collection(db, 'users'), where('uid', '==', cleanUid), limit(1));
+      const qUidSnap = await getDocs(qUid);
+      if (!qUidSnap.empty) {
+        const d = qUidSnap.docs[0].data();
+        const uname = d?.username || d?.userName || d?.displayName;
+        if (uname && typeof uname === 'string' && uname.trim() && uname.trim() !== 'warga_kareba') {
+          const cleanUname = uname.trim().slice(0, 13);
+          if (cleanEmail) localStorage.setItem(`karebata_registered_${cleanEmail}`, cleanUname);
+          localStorage.setItem(`karebata_custom_username_${cleanUid}`, cleanUname);
           return { isRegistered: true, username: cleanUname };
         }
       }

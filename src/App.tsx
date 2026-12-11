@@ -46,7 +46,7 @@ import { PostDetailModal } from "./components/PostDetailModal";
 import { RewardGiftModal } from "./components/RewardGiftModal";
 import { WalletSettingsModal } from "./components/WalletSettingsModal";
 import { FeedMedia } from "./components/FeedMedia";
-import { FeedItem, PostItem, ReportItem, HelpSettings, DEFAULT_HELP_SETTINGS, SponsorAd, AdSettings, DEFAULT_AD_SETTINGS, ReactionType, AdminAppConfig, DEFAULT_ADMIN_APP_CONFIG } from "./types";
+import { FeedItem, PostItem, CommentItem, ReportItem, HelpSettings, DEFAULT_HELP_SETTINGS, SponsorAd, AdSettings, DEFAULT_AD_SETTINGS, ReactionType, AdminAppConfig, DEFAULT_ADMIN_APP_CONFIG } from "./types";
 import { KarebaTaLogo, KarebaPinIcon } from "./components/KarebaTaLogo";
 import { SearchModal, SearchFilterCategory } from "./components/SearchModal";
 import { CommentActions } from "./components/CommentActions";
@@ -84,6 +84,8 @@ import {
   togglePostSaveInFirestore,
   addCommentToFirestore,
   updatePostCommentsInFirestore,
+  toggleCommentLikeInFirestore,
+  deleteCommentFromFirestore,
   approvePostInFirestore,
   addBulletinToFirestore,
   listenToFirestoreBulletins,
@@ -104,6 +106,9 @@ import {
   saveUserWalletToFirestore,
   getUserWalletFromFirestore,
   auth,
+  getSavedCachedAuthUser,
+  saveCachedAuthUser,
+  clearCachedAuthUser,
   User,
   isUserAdmin,
   PRIMARY_ADMIN_EMAIL
@@ -127,11 +132,18 @@ import { PWAInstallBanner } from "./components/PWAInstallBanner";
 
 export default function KarebaFeedFinal() {
   const [showSplash, setShowSplash] = useState(false);
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(() => {
+    try {
+      return auth.currentUser || getSavedCachedAuthUser();
+    } catch {
+      return null;
+    }
+  });
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isMediaChoiceModalOpen, setIsMediaChoiceModalOpen] = useState(false);
   const [pendingUploadAction, setPendingUploadAction] = useState<LoginActionContext>(null);
   const [loginRedirectMessage, setLoginRedirectMessage] = useState<string | null>(null);
+  const isHandlingLoginRef = useRef(false);
 
   const [userName, setUserName] = useState<string>(() => {
     try {
@@ -143,8 +155,18 @@ export default function KarebaFeedFinal() {
           if (cached && cached.trim() && cached !== "warga_kareba") return cached.trim().slice(0, 13);
         }
         if (activeUid) {
-          const cached = localStorage.getItem(`karebata_custom_username_${activeUid}`);
+          const cached =
+            localStorage.getItem(`karebata_custom_username_${activeUid}`) ||
+            localStorage.getItem(`karebata_registered_user_${activeUid}`);
           if (cached && cached.trim() && cached !== "warga_kareba") return cached.trim().slice(0, 13);
+        }
+        if (localStorage.getItem("karebata_is_logged_in") === "true") {
+          const fallback =
+            localStorage.getItem("karebata_username") ||
+            localStorage.getItem("karebata_last_registered_username");
+          if (fallback && fallback.trim() && fallback !== "warga_kareba") {
+            return fallback.trim().slice(0, 13);
+          }
         }
       }
     } catch {}
@@ -416,7 +438,10 @@ export default function KarebaFeedFinal() {
 
   const [viewMode, setViewMode] = useState<"login" | "set_name" | "feed" | "admin">(() => {
     if (isDedicatedAdminRoute()) return "admin";
-    if (typeof window !== "undefined" && window.location.hash === "#login") return "login";
+    if (typeof window !== "undefined" && window.location.hash === "#login") {
+      const hasSavedSession = Boolean(auth.currentUser || getSavedCachedAuthUser());
+      if (!hasSavedSession) return "login";
+    }
     return "feed";
   });
 
@@ -438,6 +463,8 @@ export default function KarebaFeedFinal() {
         const existingName =
           (activeEmail ? localStorage.getItem(`karebata_registered_${activeEmail}`) : null) ||
           (activeUid ? localStorage.getItem(`karebata_custom_username_${activeUid}`) : null) ||
+          (activeUid ? localStorage.getItem(`karebata_registered_user_${activeUid}`) : null) ||
+          (isLoggedIn ? localStorage.getItem("karebata_username") : null) ||
           (currentUser ? userName : null);
 
         if ((currentUser || isLoggedIn) && !existingName) {
@@ -449,7 +476,12 @@ export default function KarebaFeedFinal() {
           setViewMode("feed");
         }
       } else if (window.location.hash === "#login") {
-        setViewMode("login");
+        const hasSession = Boolean(currentUserRef.current || auth.currentUser || getSavedCachedAuthUser());
+        if (hasSession && (userNameRef.current || localStorage.getItem("karebata_username"))) {
+          setViewMode("feed");
+        } else {
+          setViewMode("login");
+        }
       }
     };
     window.addEventListener("hashchange", handleRouteChange);
@@ -473,26 +505,34 @@ export default function KarebaFeedFinal() {
   // Berlangganan status autentikasi Google Firebase
   useEffect(() => {
     const unsubAuth = subscribeToAuth(async (user) => {
+      if (isHandlingLoginRef.current) {
+        return;
+      }
       if (user) {
+        const prevActiveUid = typeof window !== "undefined" ? localStorage.getItem("karebata_active_uid") : null;
+        const prevActiveEmail = typeof window !== "undefined" ? (localStorage.getItem("karebata_active_email") || "").trim().toLowerCase() : "";
+        const cleanEmail = (user.email || "").trim().toLowerCase();
+        const isSameStoredUser =
+          (prevActiveUid && prevActiveUid === user.uid) ||
+          (prevActiveEmail && cleanEmail && prevActiveEmail === cleanEmail);
+
         setCurrentUser(user);
-        try {
-          localStorage.setItem("karebata_is_logged_in", "true");
-          localStorage.setItem("karebata_active_uid", user.uid);
-          if (user.email) {
-            localStorage.setItem("karebata_active_email", user.email.toLowerCase());
-          }
-        } catch {}
+        currentUserRef.current = user;
+        saveCachedAuthUser(user);
 
         try {
           // Cari nama pengguna dari Firestore & cache lokal yang terisolasi khusus akun Google ini
           const res = await checkRegisteredUser(user.email, user.uid);
-          
-          const cleanEmail = (user.email || "").trim().toLowerCase();
+          if (isHandlingLoginRef.current) return;
+
           // Hanya cari cache yang terikat khusus ke akun Google ini (email atau UID unik)
           const accountSpecificCache =
             (cleanEmail ? localStorage.getItem(`karebata_registered_${cleanEmail}`) : null) ||
             localStorage.getItem(`karebata_custom_username_${user.uid}`) ||
-            localStorage.getItem(`karebata_registered_user_${user.uid}`);
+            localStorage.getItem(`karebata_registered_user_${user.uid}`) ||
+            (isSameStoredUser
+              ? localStorage.getItem("karebata_username") || localStorage.getItem("karebata_last_registered_username")
+              : null);
 
           let resolvedUsername = "";
           let isKnownAccount = false;
@@ -509,14 +549,20 @@ export default function KarebaFeedFinal() {
             // 1. AKUN SUDAH PERNAH LOGIN / TERDAFTAR SEBELUMNYA:
             // Cukup login saja, tidak perlu ketik nama lagi! Langsung muat profil dan masuk ke beranda.
             setUserName(resolvedUsername);
+            userNameRef.current = resolvedUsername;
             try {
               localStorage.setItem("karebata_username", resolvedUsername);
               localStorage.setItem("karebata_last_registered_username", resolvedUsername);
               localStorage.setItem(`karebata_custom_username_${user.uid}`, resolvedUsername);
+              localStorage.setItem(`karebata_registered_user_${user.uid}`, resolvedUsername);
               if (cleanEmail) localStorage.setItem(`karebata_registered_${cleanEmail}`, resolvedUsername);
               sessionStorage.setItem("karebata_session_active", "true");
               sessionStorage.setItem("karebata_active_session", "true");
             } catch {}
+
+            if (!res.isRegistered && user.uid) {
+              saveRegisteredUserProfile(user.uid, resolvedUsername, user.email).catch(() => {});
+            }
 
             // Reset data dompet/rekening agar bersih dari akun sebelumnya saat beralih akun
             setMyPayoutMethod("bank");
@@ -573,11 +619,17 @@ export default function KarebaFeedFinal() {
               setSavedPostIds([]);
             }
 
+            if (typeof window !== "undefined" && window.location.hash === "#login") {
+              try {
+                window.history.replaceState(null, "", window.location.pathname + window.location.search);
+              } catch {}
+            }
             setViewMode((prev) => (prev === "admin" ? "admin" : "feed"));
           } else {
             // 2. AKUN BARU ATAU BELUM PERNAH DAFTARKAN NAMA:
             // Wajib masuk ke halaman pengetikan nama terlebih dahulu! Tidak boleh otomatis masuk ke feed.
             setUserName("");
+            userNameRef.current = "";
             try {
               localStorage.removeItem("karebata_username");
             } catch {}
@@ -595,25 +647,36 @@ export default function KarebaFeedFinal() {
           }
         } catch {
           // Fallback saat koneksi offline: hanya gunakan cache yang terikat ke akun Google ini
-          const cleanEmail = (user.email || "").trim().toLowerCase();
           const accountFallback =
             (cleanEmail ? localStorage.getItem(`karebata_registered_${cleanEmail}`) : null) ||
-            localStorage.getItem(`karebata_custom_username_${user.uid}`);
+            localStorage.getItem(`karebata_custom_username_${user.uid}`) ||
+            localStorage.getItem(`karebata_registered_user_${user.uid}`) ||
+            (isSameStoredUser
+              ? localStorage.getItem("karebata_username") || localStorage.getItem("karebata_last_registered_username")
+              : null);
           if (accountFallback && accountFallback.trim() && accountFallback !== "warga_kareba") {
             const clean = accountFallback.trim().slice(0, 13);
             setUserName(clean);
+            userNameRef.current = clean;
             setViewMode((prev) => (prev === "admin" ? "admin" : "feed"));
           } else {
             setUserName("");
+            userNameRef.current = "";
             setViewMode("set_name");
           }
         }
       } else {
         // Pengunjung tamu bebas membaca beranda; status tetap di feed kecuali sedang di halaman admin
         const wasLoggedIn = typeof window !== "undefined" && localStorage.getItem("karebata_is_logged_in") === "true";
-        if (!wasLoggedIn) {
+        const savedUser = getSavedCachedAuthUser();
+        if (wasLoggedIn && savedUser) {
+          setCurrentUser(savedUser);
+          currentUserRef.current = savedUser;
+        } else {
           setCurrentUser(null);
+          currentUserRef.current = null;
           setUserName("");
+          userNameRef.current = "";
           setSavedPostIds([]);
           setViewMode((prev) => (prev === "admin" ? "admin" : "feed"));
         }
@@ -770,109 +833,106 @@ export default function KarebaFeedFinal() {
   // - Pengguna lama (email/akun sudah pernah terdaftar): tidak perlu ngetik nama lagi, langsung masuk beranda!
   // - Pengguna baru (email/akun belum pernah terdaftar): WAJIB masuk halaman ngetik nama terlebih dahulu, baru muncul aplikasi!
   const handleLoginSuccess = async (loggedInUser?: User | null) => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("karebata_is_logged_in", "true");
-      sessionStorage.setItem("karebata_active_session", "true");
-      sessionStorage.setItem("karebata_session_active", "true");
-      localStorage.removeItem("kareba_guest_mode");
-      sessionStorage.removeItem("kareba_guest_mode");
-    }
-    setIsLoginModalOpen(false);
-    setLoginRedirectMessage(null);
-
-    // Dapatkan instance user yang baru saja login (BUKAN closure currentUser akun sebelumnya)
-    const activeUser = loggedInUser || auth.currentUser;
-    if (activeUser) {
-      setCurrentUser(activeUser);
-      currentUserRef.current = activeUser;
-      try {
-        localStorage.setItem("karebata_active_uid", activeUser.uid);
-        if (activeUser.email) {
-          localStorage.setItem("karebata_active_email", activeUser.email.toLowerCase());
-        }
-      } catch {}
-    }
-
-    if (!activeUser) {
-      return;
-    }
-
-    const email = (activeUser.email || "").trim().toLowerCase();
-    const uid = activeUser.uid || "";
-
-    // Bersihkan data profil & rekening akun sebelumnya agar tidak tertukar
-    setUserName("");
-    userNameRef.current = "";
-    setPosts([]);
-    setMyPayoutMethod("bank");
-    setMyBankName("Bank BRI (Bank Rakyat Indonesia)");
-    setMyBankAccountNumber("");
-    setMyBankAccountName("");
-    setMyDanaNumber("");
-    setMyDanaName("");
-    setMyQrisUrl("");
-    setSavedPostIds([]);
-
+    isHandlingLoginRef.current = true;
     try {
-      // Periksa status pendaftaran akun Google ini di database
-      const checkRes = await checkRegisteredUser(email, uid);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("karebata_is_logged_in", "true");
+        sessionStorage.setItem("karebata_active_session", "true");
+        sessionStorage.setItem("karebata_session_active", "true");
+        localStorage.removeItem("kareba_guest_mode");
+        sessionStorage.removeItem("kareba_guest_mode");
+      }
+      setIsLoginModalOpen(false);
+      setLoginRedirectMessage(null);
 
-      if (checkRes.isRegistered && checkRes.username && checkRes.username.trim() && checkRes.username.trim() !== "warga_kareba") {
-        // 1. AKUN SUDAH TERDAFTAR SEBELUMNYA: CUKUP LOGIN SAJA, LANGSUNG KE FEED!
-        const clean = checkRes.username.trim().slice(0, 13);
-        setUserName(clean);
-        userNameRef.current = clean;
-        try {
-          localStorage.setItem("karebata_username", clean);
-          localStorage.setItem("karebata_last_registered_username", clean);
-          localStorage.setItem("karebata_active_uid", uid);
-          if (email) {
-            localStorage.setItem("karebata_active_email", email);
-            localStorage.setItem(`karebata_registered_${email}`, clean);
-          }
-          localStorage.setItem(`karebata_custom_username_${uid}`, clean);
-        } catch {}
+      // Dapatkan instance user yang baru saja login (BUKAN closure currentUser akun sebelumnya)
+      const activeUser = loggedInUser || auth.currentUser || getSavedCachedAuthUser();
+      if (activeUser) {
+        setCurrentUser(activeUser);
+        currentUserRef.current = activeUser;
+        saveCachedAuthUser(activeUser);
+      }
 
-        // Muat data dompet / rekening khusus akun ini
-        getUserWalletFromFirestore(uid).then((wallet) => {
-          if (wallet) {
-            if (wallet.payoutMethod) setMyPayoutMethod(wallet.payoutMethod);
-            if (wallet.bankName) setMyBankName(wallet.bankName);
-            if (wallet.bankAccountNumber) setMyBankAccountNumber(wallet.bankAccountNumber);
-            if (wallet.bankAccountName) setMyBankAccountName(wallet.bankAccountName);
-            setMyDanaNumber(wallet.danaNumber || "");
-            setMyDanaName(wallet.danaName || "");
-            setMyQrisUrl(wallet.qrisUrl || "");
-          }
-        }).catch(() => {});
+      if (!activeUser) {
+        return;
+      }
 
-        try {
-          const userSaved = localStorage.getItem(`karebata_saved_posts_${uid}`);
-          setSavedPostIds(userSaved ? JSON.parse(userSaved) : []);
-        } catch {}
+      const email = (activeUser.email || "").trim().toLowerCase();
+      const uid = activeUser.uid || "";
 
-        setViewMode("feed");
-        showToast(`Selamat datang kembali, @${clean}!`);
-        const pendingAct = pendingUploadAction;
-        setPendingUploadAction(null);
-        if (pendingAct === "camera") {
-          setTimeout(() => openCamera(), 350);
-        } else if (pendingAct === "gallery") {
-          setTimeout(() => openCustomGallery(), 350);
-        } else if (pendingAct === "text_post") {
-          setTimeout(() => setIsTextPostModalOpen(true), 350);
-        }
-      } else {
-        // Cek fallback lokal khusus akun Google ini sebelum mengarahkan ke form nama
+      // Bersihkan data profil & rekening akun sebelumnya agar tidak tertukar
+      setUserName("");
+      userNameRef.current = "";
+      setPosts([]);
+      setMyPayoutMethod("bank");
+      setMyBankName("Bank BRI (Bank Rakyat Indonesia)");
+      setMyBankAccountNumber("");
+      setMyBankAccountName("");
+      setMyDanaNumber("");
+      setMyDanaName("");
+      setMyQrisUrl("");
+      setSavedPostIds([]);
+
+      try {
+        // Periksa status pendaftaran akun Google ini di database
+        const checkRes = await checkRegisteredUser(email, uid);
         const localFallback =
           (email ? localStorage.getItem(`karebata_registered_${email}`) : null) ||
-          localStorage.getItem(`karebata_custom_username_${uid}`);
-        if (localFallback && localFallback.trim() && localFallback !== "warga_kareba") {
-          const clean = localFallback.trim().slice(0, 13);
-          setUserName(clean);
-          userNameRef.current = clean;
+          localStorage.getItem(`karebata_custom_username_${uid}`) ||
+          localStorage.getItem(`karebata_registered_user_${uid}`);
+
+        const resolvedUsername =
+          checkRes.isRegistered && checkRes.username && checkRes.username.trim() && checkRes.username.trim() !== "warga_kareba"
+            ? checkRes.username.trim().slice(0, 13)
+            : localFallback && localFallback.trim() && localFallback !== "warga_kareba"
+            ? localFallback.trim().slice(0, 13)
+            : "";
+
+        if (resolvedUsername) {
+          // 1. AKUN SUDAH TERDAFTAR SEBELUMNYA: CUKUP LOGIN SAJA, LANGSUNG KE FEED!
+          setUserName(resolvedUsername);
+          userNameRef.current = resolvedUsername;
+          try {
+            localStorage.setItem("karebata_username", resolvedUsername);
+            localStorage.setItem("karebata_last_registered_username", resolvedUsername);
+            localStorage.setItem("karebata_active_uid", uid);
+            if (email) {
+              localStorage.setItem("karebata_active_email", email);
+              localStorage.setItem(`karebata_registered_${email}`, resolvedUsername);
+            }
+            localStorage.setItem(`karebata_custom_username_${uid}`, resolvedUsername);
+            localStorage.setItem(`karebata_registered_user_${uid}`, resolvedUsername);
+          } catch {}
+
+          if (!checkRes.isRegistered && uid) {
+            saveRegisteredUserProfile(uid, resolvedUsername, activeUser.email).catch(() => {});
+          }
+
+          // Muat data dompet / rekening khusus akun ini
+          getUserWalletFromFirestore(uid).then((wallet) => {
+            if (wallet) {
+              if (wallet.payoutMethod) setMyPayoutMethod(wallet.payoutMethod);
+              if (wallet.bankName) setMyBankName(wallet.bankName);
+              if (wallet.bankAccountNumber) setMyBankAccountNumber(wallet.bankAccountNumber);
+              if (wallet.bankAccountName) setMyBankAccountName(wallet.bankAccountName);
+              setMyDanaNumber(wallet.danaNumber || "");
+              setMyDanaName(wallet.danaName || "");
+              setMyQrisUrl(wallet.qrisUrl || "");
+            }
+          }).catch(() => {});
+
+          try {
+            const userSaved = localStorage.getItem(`karebata_saved_posts_${uid}`);
+            setSavedPostIds(userSaved ? JSON.parse(userSaved) : []);
+          } catch {}
+
+          if (typeof window !== "undefined" && window.location.hash === "#login") {
+            try {
+              window.history.replaceState(null, "", window.location.pathname + window.location.search);
+            } catch {}
+          }
           setViewMode("feed");
-          showToast(`Selamat datang kembali, @${clean}!`);
+          showToast(`Selamat datang kembali, @${resolvedUsername}!`);
           const pendingAct = pendingUploadAction;
           setPendingUploadAction(null);
           if (pendingAct === "camera") {
@@ -891,31 +951,39 @@ export default function KarebaFeedFinal() {
           } catch {}
           setViewMode("set_name");
         }
+      } catch {
+        const fallbackCached =
+          (email ? localStorage.getItem(`karebata_registered_${email}`) : null) ||
+          localStorage.getItem(`karebata_custom_username_${uid}`) ||
+          localStorage.getItem(`karebata_registered_user_${uid}`);
+        if (fallbackCached && fallbackCached.trim() && fallbackCached !== "warga_kareba") {
+          const clean = fallbackCached.trim().slice(0, 13);
+          setUserName(clean);
+          userNameRef.current = clean;
+          try {
+            localStorage.setItem("karebata_username", clean);
+            localStorage.setItem("karebata_last_registered_username", clean);
+            localStorage.setItem("karebata_active_uid", uid);
+            if (email) localStorage.setItem("karebata_active_email", email);
+          } catch {}
+          if (typeof window !== "undefined" && window.location.hash === "#login") {
+            try {
+              window.history.replaceState(null, "", window.location.pathname + window.location.search);
+            } catch {}
+          }
+          setViewMode("feed");
+          showToast(`Selamat datang kembali, @${clean}!`);
+        } else {
+          setUserName("");
+          userNameRef.current = "";
+          try {
+            localStorage.removeItem("karebata_username");
+          } catch {}
+          setViewMode("set_name");
+        }
       }
-    } catch {
-      const fallbackCached = 
-        (email ? localStorage.getItem(`karebata_registered_${email}`) : null) ||
-        localStorage.getItem(`karebata_custom_username_${uid}`);
-      if (fallbackCached && fallbackCached.trim() && fallbackCached !== "warga_kareba") {
-        const clean = fallbackCached.trim().slice(0, 13);
-        setUserName(clean);
-        userNameRef.current = clean;
-        try {
-          localStorage.setItem("karebata_username", clean);
-          localStorage.setItem("karebata_last_registered_username", clean);
-          localStorage.setItem("karebata_active_uid", uid);
-          if (email) localStorage.setItem("karebata_active_email", email);
-        } catch {}
-        setViewMode("feed");
-        showToast(`Selamat datang kembali, @${clean}!`);
-      } else {
-        setUserName("");
-        userNameRef.current = "";
-        try {
-          localStorage.removeItem("karebata_username");
-        } catch {}
-        setViewMode("set_name");
-      }
+    } finally {
+      isHandlingLoginRef.current = false;
     }
   };
 
@@ -924,28 +992,43 @@ export default function KarebaFeedFinal() {
     const cleanName = typedUsername.trim().replace(/^@/, "").slice(0, 13);
     if (!cleanName) return;
 
+    const activeUser = currentUserRef.current || currentUser || auth.currentUser || getSavedCachedAuthUser();
+    const activeUid = activeUser?.uid || (typeof window !== "undefined" ? localStorage.getItem("karebata_active_uid") || "" : "");
+    const activeEmail = (activeUser?.email || (typeof window !== "undefined" ? localStorage.getItem("karebata_active_email") || "" : "")).trim().toLowerCase();
+
     if (typeof window !== "undefined") {
       sessionStorage.setItem("karebata_active_session", "true");
       sessionStorage.setItem("karebata_session_active", "true");
+      if (window.location.hash === "#login") {
+        try {
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        } catch {}
+      }
+    }
+
+    if (activeUser) {
+      saveCachedAuthUser(activeUser);
     }
 
     setUserName(cleanName);
+    userNameRef.current = cleanName;
     try {
       localStorage.setItem("karebata_username", cleanName);
       localStorage.setItem("karebata_last_registered_username", cleanName);
       localStorage.setItem("karebata_is_logged_in", "true");
-      if (currentUser?.uid) {
-        localStorage.setItem("karebata_active_uid", currentUser.uid);
-        localStorage.setItem(`karebata_custom_username_${currentUser.uid}`, cleanName);
+      if (activeUid) {
+        localStorage.setItem("karebata_active_uid", activeUid);
+        localStorage.setItem(`karebata_custom_username_${activeUid}`, cleanName);
+        localStorage.setItem(`karebata_registered_user_${activeUid}`, cleanName);
       }
-      if (currentUser?.email) {
-        localStorage.setItem("karebata_active_email", currentUser.email.toLowerCase());
-        localStorage.setItem(`karebata_registered_${currentUser.email.toLowerCase()}`, cleanName);
+      if (activeEmail) {
+        localStorage.setItem("karebata_active_email", activeEmail);
+        localStorage.setItem(`karebata_registered_${activeEmail}`, cleanName);
       }
     } catch {}
 
-    if (currentUser?.uid) {
-      saveRegisteredUserProfile(currentUser.uid, cleanName, currentUser.email).catch(() => {});
+    if (activeUid || activeEmail) {
+      saveRegisteredUserProfile(activeUid, cleanName, activeEmail || undefined).catch(() => {});
     }
 
     // Perbarui postingan lokal agar langsung memakai nama yang diketik
@@ -992,6 +1075,7 @@ export default function KarebaFeedFinal() {
     try {
       await logoutUser();
     } catch {}
+    clearCachedAuthUser();
     setCurrentUser(null);
     currentUserRef.current = null;
     setUserName("");
@@ -1163,7 +1247,16 @@ export default function KarebaFeedFinal() {
   const [newUserNameInput, setNewUserNameInput] = useState("");
   const [activeCommentItem, setActiveCommentItem] = useState<FeedItem | null>(null);
   const [commentInputText, setCommentInputText] = useState("");
+  const [replyingTo, setReplyingTo] = useState<{
+    commentId: string;
+    rootId: string;
+    user: string;
+  } | null>(null);
   const commentTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    setReplyingTo(null);
+  }, [activeCommentItem?.id]);
 
   useEffect(() => {
     const el = commentTextareaRef.current;
@@ -1499,6 +1592,22 @@ export default function KarebaFeedFinal() {
     } catch {}
     return [];
   });
+
+  const activeCommentId = activeCommentItem?.id || null;
+  useEffect(() => {
+    if (!activeCommentId) return;
+    const latest = feed.find((f) => f.id === activeCommentId);
+    if (latest) {
+      setActiveCommentItem((prev) => {
+        if (!prev || prev.id !== latest.id) return prev;
+        if ((prev.comments?.length || 0) === (latest.comments?.length || 0) && prev.comments === latest.comments) {
+          return prev;
+        }
+        return { ...prev, comments: latest.comments };
+      });
+    }
+  }, [feed, activeCommentId]);
+
   const [isInitialFeedLoading, setIsInitialFeedLoading] = useState<boolean>(() => feed.length === 0);
   const [newIncomingPostIds, setNewIncomingPostIds] = useState<string[]>([]);
   const acknowledgedPostIdsRef = useRef<Set<string>>(new Set());
@@ -1861,11 +1970,12 @@ export default function KarebaFeedFinal() {
       for (const c of comments) {
         const cUserLower = (c.user || "").trim().toLowerCase();
         if (myNameLower && cUserLower === myNameLower) continue;
+        const replyTargetLower = (c.replyToUser || "").trim().replace(/^@+/, "").toLowerCase();
         const isMention =
           Boolean(myNameLower) &&
           myNameLower !== "warga" &&
           myNameLower !== "warga_kareba" &&
-          (c.text || "").toLowerCase().includes(`@${myNameLower}`);
+          (replyTargetLower === myNameLower || (c.text || "").toLowerCase().includes(`@${myNameLower}`));
 
         if (owned || isMention) {
           const tsNum = Number(String(c.id || "").replace(/^c-/, "")) || 0;
@@ -2716,6 +2826,8 @@ export default function KarebaFeedFinal() {
     if (!requireLogin("comment", "Masuk dengan Akun Google terlebih dahulu untuk menyukai komentar warga.")) {
       return;
     }
+    const target = (activeCommentItem.comments || []).find((comm) => comm.id === commentId);
+    const isNowLiked = !(target?.isLiked);
     setFeed((prevFeed) =>
       prevFeed.map((item) => {
         if (item.id === activeCommentItem.id) {
@@ -2724,7 +2836,6 @@ export default function KarebaFeedFinal() {
             comments: (item.comments || []).map((comm) => {
               if (comm.id === commentId) {
                 const currentLikes = comm.likes ?? 0;
-                const isNowLiked = !comm.isLiked;
                 return {
                   ...comm,
                   isLiked: isNowLiked,
@@ -2741,7 +2852,6 @@ export default function KarebaFeedFinal() {
     const updatedComments = (activeCommentItem.comments || []).map((comm) => {
       if (comm.id === commentId) {
         const currentLikes = comm.likes ?? 0;
-        const isNowLiked = !comm.isLiked;
         return {
           ...comm,
           isLiked: isNowLiked,
@@ -2760,19 +2870,143 @@ export default function KarebaFeedFinal() {
         : null
     );
 
-    updatePostCommentsInFirestore(activeCommentItem.id, updatedComments);
+    toggleCommentLikeInFirestore(activeCommentItem.id, commentId, isNowLiked);
   };
 
   // Handler Balas Komentar (Wajib Login Google)
-  const handleReplyComment = (commentUser: string) => {
+  const handleReplyComment = (targetComment: CommentItem, resolvedRootId?: string) => {
     if (!requireLogin("comment", "Masuk dengan Akun Google terlebih dahulu untuk membalas komentar warga.")) {
       return;
     }
-    setCommentInputText(`@${commentUser} `);
-    const inputEl = document.getElementById("comment-input-field");
-    if (inputEl) {
-      inputEl.focus();
+    const cleanTarget = (targetComment.user || "").trim().replace(/^@+/, "");
+    const rootId = resolvedRootId || targetComment.parentId || targetComment.id;
+    setReplyingTo({
+      commentId: targetComment.id,
+      rootId,
+      user: cleanTarget || targetComment.user,
+    });
+    setCommentInputText(cleanTarget ? `@${cleanTarget} ` : "");
+    setTimeout(() => {
+      const inputEl = document.getElementById("comment-input-field");
+      if (inputEl) {
+        inputEl.focus();
+      }
+    }, 20);
+  };
+
+  // Mengelompokkan komentar utama beserta balasan-balasannya (2 level agar rapi di layar HP)
+  const groupCommentsIntoThreads = useCallback((comments: CommentItem[]) => {
+    const list = Array.isArray(comments) ? comments : [];
+    const byId = new Map<string, CommentItem>();
+    for (const c of list) {
+      if (c && c.id) byId.set(c.id, c);
     }
+
+    // Tahap 1: Tentukan root untuk komentar yang memiliki parentId eksplisit
+    const resolvedRootById = new Map<string, string>();
+    const resolveExplicitRoot = (c: CommentItem): string | null => {
+      if (!c.parentId || !byId.has(c.parentId)) return null;
+      let curr: CommentItem | undefined = byId.get(c.parentId);
+      const visited = new Set<string>([c.id]);
+      let rootId = c.parentId;
+      while (curr) {
+        if (visited.has(curr.id)) break;
+        visited.add(curr.id);
+        rootId = curr.id;
+        if (curr.parentId && byId.has(curr.parentId)) {
+          curr = byId.get(curr.parentId);
+        } else {
+          break;
+        }
+      }
+      return rootId;
+    };
+
+    for (const c of list) {
+      const explicitRoot = resolveExplicitRoot(c);
+      if (explicitRoot) {
+        resolvedRootById.set(c.id, explicitRoot);
+      }
+    }
+
+    // Tahap 2: Fallback untuk komentar lama tanpa parentId yang diawali @username
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
+      if (resolvedRootById.has(c.id)) continue;
+      if (c.parentId) continue; // Parent aslinya sudah terhapus -> jadi komentar utama (yatim terpromosi)
+      const mentionMatch = (c.text || "").trim().match(/^@([A-Za-z0-9_.-]+)/);
+      if (!mentionMatch) continue;
+      const targetLower = mentionMatch[1].toLowerCase();
+      for (let j = i - 1; j >= 0; j--) {
+        const prev = list[j];
+        const prevUserLower = (prev.user || "").trim().replace(/^@+/, "").toLowerCase();
+        if (prevUserLower && prevUserLower === targetLower) {
+          const parentRoot = resolvedRootById.get(prev.id) || prev.id;
+          resolvedRootById.set(c.id, parentRoot);
+          break;
+        }
+      }
+    }
+
+    const threads: Array<{ comment: CommentItem; replies: CommentItem[] }> = [];
+    const threadMap = new Map<string, { comment: CommentItem; replies: CommentItem[] }>();
+
+    for (const c of list) {
+      if (!resolvedRootById.has(c.id)) {
+        const entry = { comment: c, replies: [] as CommentItem[] };
+        threads.push(entry);
+        threadMap.set(c.id, entry);
+      }
+    }
+
+    for (const c of list) {
+      const rootId = resolvedRootById.get(c.id);
+      if (rootId) {
+        const targetThread = threadMap.get(rootId);
+        if (targetThread) {
+          targetThread.replies.push(c);
+        } else {
+          threads.push({ comment: c, replies: [] });
+        }
+      }
+    }
+
+    return threads;
+  }, []);
+
+  const activeCommentThreads = useMemo(() => {
+    return groupCommentsIntoThreads(activeCommentItem?.comments || []);
+  }, [activeCommentItem?.comments, groupCommentsIntoThreads]);
+
+  const renderCommentWithMentions = (rawText: string) => {
+    const text = rawText || "";
+    const mentionRegex = /(^|\s)(@[A-Za-z0-9_.-]+)/g;
+    const parts: React.ReactNode[] = [];
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+
+    while ((match = mentionRegex.exec(text)) !== null) {
+      const fullIndex = match.index;
+      const leadingSpace = match[1] || "";
+      const mention = match[2];
+      const mentionStart = fullIndex + leadingSpace.length;
+
+      if (mentionStart > lastIndex) {
+        parts.push(text.slice(lastIndex, mentionStart));
+      }
+      parts.push(
+        <span key={`mention-${mentionStart}`} className="font-extrabold text-emerald-400">
+          {mention}
+        </span>
+      );
+      lastIndex = mentionStart + mention.length;
+    }
+
+    if (lastIndex < text.length) {
+      parts.push(text.slice(lastIndex));
+    }
+
+    return parts.length > 0 ? parts : text;
   };
 
   // Handler Hapus Komentar (pemilik komentar atau pemilik postingan)
@@ -2812,8 +3046,8 @@ export default function KarebaFeedFinal() {
     }));
     showToast("Komentar berhasil dihapus");
 
-    // Simpan perubahan ke Firestore
-    updatePostCommentsInFirestore(activeCommentItem.id, remainingComments);
+    // Simpan perubahan ke Firestore secara transaksional agar komentar lain tidak tertimpa
+    deleteCommentFromFirestore(activeCommentItem.id, commentId);
   };
 
   // Handler Kirim Komentar Baru (Wajib Login Google)
@@ -2835,13 +3069,19 @@ export default function KarebaFeedFinal() {
       return;
     }
 
-    const newComment = {
+    const newComment: CommentItem = {
       id: `c-${Date.now()}`,
       user: userName,
       text: text,
       time: "Baru saja",
       likes: 0,
       isLiked: false,
+      ...(replyingTo
+        ? {
+            parentId: replyingTo.rootId,
+            replyToUser: replyingTo.user,
+          }
+        : {}),
     };
 
     setFeed((prev) =>
@@ -2863,8 +3103,9 @@ export default function KarebaFeedFinal() {
         : null
     );
     setCommentInputText("");
+    setReplyingTo(null);
     setStats((prev) => ({ ...prev, komentar: prev.komentar + 1 }));
-    showToast("Komentar terkirim!");
+    showToast(replyingTo ? "Balasan komentar terkirim!" : "Komentar terkirim!");
 
     // Simpan komentar ke Firestore database
     addCommentToFirestore(activeCommentItem.id, newComment);
@@ -6344,9 +6585,14 @@ export default function KarebaFeedFinal() {
                           setUserName(trimmed);
                           if (currentUser) {
                             localStorage.setItem(`karebata_custom_username_${currentUser.uid}`, trimmed);
-                            saveUserProfile(currentUser.uid, trimmed).catch(() => {});
+                            localStorage.setItem(`karebata_registered_user_${currentUser.uid}`, trimmed);
+                            if (currentUser.email) {
+                              localStorage.setItem(`karebata_registered_${currentUser.email.toLowerCase()}`, trimmed);
+                            }
+                            saveUserProfile(currentUser.uid, trimmed, currentUser.email || undefined).catch(() => {});
                           }
                           localStorage.setItem("karebata_username", trimmed);
+                          localStorage.setItem("karebata_last_registered_username", trimmed);
                           const cleanInit = (trimmed[0] || "W").toUpperCase();
                           setFeed((prev) =>
                             prev.map((item) =>
@@ -6394,6 +6640,7 @@ export default function KarebaFeedFinal() {
                       setUserName(trimmed);
                       if (currentUser) {
                         localStorage.setItem(`karebata_custom_username_${currentUser.uid}`, trimmed);
+                        localStorage.setItem(`karebata_registered_user_${currentUser.uid}`, trimmed);
                         if (currentUser.email) {
                           localStorage.setItem(`karebata_registered_${currentUser.email.toLowerCase()}`, trimmed);
                         }
@@ -6492,36 +6739,39 @@ export default function KarebaFeedFinal() {
               </div>
             </div>
 
-            {/* List komentar Layar Penuh */}
+            {/* List komentar Layar Penuh (berulir/bersarang di bawah komentar induk) */}
             <div className="p-3.5 sm:p-4 overflow-y-auto space-y-3.5 flex-1 bg-black">
-              {activeCommentItem.comments && activeCommentItem.comments.length > 0 ? (
-                activeCommentItem.comments.map((c) => (
-                  <div key={c.id} className="flex items-start gap-2.5 bg-neutral-950 p-3.5 rounded-xl border border-neutral-800 shadow-2xs">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#00632B] to-[#004f22] border-2 border-[#E5A000] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs select-none">
-                      {c.user?.[0] ? c.user[0].toUpperCase() : "W"}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center flex-wrap justify-between gap-1.5 min-w-0">
-                        <span className="text-xs font-bold text-neutral-100 truncate max-w-full">
-                          {c.user}
-                        </span>
-                        <span className="text-[10px] text-neutral-400 shrink-0 whitespace-nowrap">
-                          {c.time}
-                        </span>
-                      </div>
-                      <p className="text-xs text-neutral-200 mt-1 leading-relaxed whitespace-pre-wrap break-words">{c.text}</p>
+              {activeCommentThreads.length > 0 ? (
+                activeCommentThreads.map(({ comment: c, replies }) => {
+                  const isCommentAuthor = Boolean(currentUser && c.user === userName);
+                  const isPostOwner = Boolean(currentUser && isMyPost(activeCommentItem));
+                  const canDeleteComment = isCommentAuthor || isPostOwner;
 
-                      {/* Aksi Komentar (Like, Balas, Hapus) */}
-                      {(() => {
-                        const isCommentAuthor = Boolean(currentUser && c.user === userName);
-                        const isPostOwner = Boolean(currentUser && isMyPost(activeCommentItem));
-                        const canDeleteComment = isCommentAuthor || isPostOwner;
-                        return (
+                  return (
+                    <div key={c.id} className="space-y-2">
+                      {/* Komentar Induk */}
+                      <div className="flex items-start gap-2.5 bg-neutral-950 p-3.5 rounded-xl border border-neutral-800 shadow-2xs">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#00632B] to-[#004f22] border-2 border-[#E5A000] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs select-none">
+                          {c.user?.[0] ? c.user[0].toUpperCase() : "W"}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center flex-wrap justify-between gap-1.5 min-w-0">
+                            <span className="text-xs font-bold text-neutral-100 truncate max-w-full">
+                              {c.user}
+                            </span>
+                            <span className="text-[10px] text-neutral-400 shrink-0 whitespace-nowrap">
+                              {c.time}
+                            </span>
+                          </div>
+                          <p className="text-xs text-neutral-200 mt-1 leading-relaxed whitespace-pre-wrap break-words">
+                            {renderCommentWithMentions(c.text)}
+                          </p>
+
                           <CommentActions
                             likes={c.likes ?? 0}
                             isLiked={c.isLiked}
                             onLike={() => handleLikeComment(c.id)}
-                            onReply={() => handleReplyComment(c.user)}
+                            onReply={() => handleReplyComment(c, c.id)}
                             onDelete={() =>
                               setCommentToDelete({
                                 id: c.id,
@@ -6532,11 +6782,69 @@ export default function KarebaFeedFinal() {
                             }
                             isOwner={canDeleteComment}
                           />
-                        );
-                      })()}
+                        </div>
+                      </div>
+
+                      {/* Daftar Balasan Menjorok di Bawah Komentar Induk */}
+                      {replies.length > 0 && (
+                        <div className="ml-6 sm:ml-8 pl-3 border-l-2 border-emerald-700/45 space-y-2">
+                          {replies.map((reply) => {
+                            const isReplyAuthor = Boolean(currentUser && reply.user === userName);
+                            const canDeleteReply = isReplyAuthor || isPostOwner;
+                            return (
+                              <div
+                                key={reply.id}
+                                className="flex items-start gap-2 bg-neutral-950/90 p-2.5 sm:p-3 rounded-xl border border-neutral-800/80 shadow-2xs"
+                              >
+                                <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#00632B] to-[#004f22] border border-[#E5A000] text-white text-[10px] font-bold flex items-center justify-center shrink-0 select-none mt-0.5">
+                                  {reply.user?.[0] ? reply.user[0].toUpperCase() : "W"}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center flex-wrap justify-between gap-1.5 min-w-0">
+                                    <span className="text-xs font-bold text-neutral-100 truncate max-w-full">
+                                      {reply.user}
+                                    </span>
+                                    <span className="text-[10px] text-neutral-400 shrink-0 whitespace-nowrap">
+                                      {reply.time}
+                                    </span>
+                                  </div>
+                                  <p className="text-xs text-neutral-200 mt-1 leading-relaxed whitespace-pre-wrap break-words">
+                                    {reply.replyToUser &&
+                                      !(reply.text || "")
+                                        .trim()
+                                        .toLowerCase()
+                                        .startsWith(`@${reply.replyToUser.trim().replace(/^@+/, "").toLowerCase()}`) && (
+                                        <span className="font-extrabold text-emerald-400 mr-1">
+                                          @{reply.replyToUser.trim().replace(/^@+/, "")}
+                                        </span>
+                                      )}
+                                    {renderCommentWithMentions(reply.text)}
+                                  </p>
+
+                                  <CommentActions
+                                    likes={reply.likes ?? 0}
+                                    isLiked={reply.isLiked}
+                                    onLike={() => handleLikeComment(reply.id)}
+                                    onReply={() => handleReplyComment(reply, c.id)}
+                                    onDelete={() =>
+                                      setCommentToDelete({
+                                        id: reply.id,
+                                        text: reply.text,
+                                        user: reply.user,
+                                        isOtherUser: !isReplyAuthor && isPostOwner,
+                                      })
+                                    }
+                                    isOwner={canDeleteReply}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
-                  </div>
-                ))
+                  );
+                })
               ) : (
                 <div className="py-20 flex flex-col items-center justify-center text-center text-neutral-400">
                   <div className="w-12 h-12 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-neutral-400 mb-3">
@@ -6585,6 +6893,28 @@ export default function KarebaFeedFinal() {
               </div>
             ) : (
               <div className="px-3 py-3 sm:p-4 border-t border-neutral-800 bg-black space-y-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                {replyingTo && (
+                  <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/50 border border-emerald-700/50 text-xs">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="text-neutral-400 shrink-0">Membalas</span>
+                      <span className="font-extrabold text-emerald-400 truncate">@{replyingTo.user}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const prefix = `@${replyingTo.user}`;
+                        if (commentInputText.trim().toLowerCase() === prefix.toLowerCase()) {
+                          setCommentInputText("");
+                        }
+                        setReplyingTo(null);
+                      }}
+                      className="p-0.5 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition shrink-0 cursor-pointer"
+                      aria-label="Batal balas komentar"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
                 {!checkContentModeration(commentInputText).isClean && (
                   <div className="text-[11px] text-red-300 bg-red-950/70 border border-red-800/60 px-3 py-1.5 rounded-lg flex items-center gap-1.5 animate-fade-in">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-red-400" />
@@ -6601,7 +6931,7 @@ export default function KarebaFeedFinal() {
                     rows={1}
                     value={commentInputText}
                     onChange={(e) => setCommentInputText(e.target.value)}
-                    placeholder="Tulis komentar santun"
+                    placeholder={replyingTo ? `Balas komentar @${replyingTo.user}...` : "Tulis komentar santun"}
                     onKeyDown={(e) => {
                       const isTouch =
                         typeof window !== "undefined" &&
@@ -6969,7 +7299,7 @@ export default function KarebaFeedFinal() {
                           </div>
 
                           <p className="text-xs font-medium text-neutral-200 mt-1 line-clamp-2 leading-relaxed">
-                            "{notif.commentText}"
+                            "{renderCommentWithMentions(notif.commentText)}"
                           </p>
                           <p className="text-[11px] text-neutral-400 truncate mt-1">
                             Pada: {notif.postPreview}
