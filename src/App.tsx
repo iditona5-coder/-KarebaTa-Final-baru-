@@ -58,7 +58,7 @@ import { ReactionButton } from "./components/ReactionButton";
 import { ReactionBadge } from "./components/ReactionBadge";
 import { ProfileReactionStatsButton } from "./components/ProfileReactionStatsButton";
 import { ExpandablePostText } from "./components/ExpandablePostText";
-import { KAREBATA_APP_URL, copyTextToClipboard, readTextFromClipboard } from "./utils/clipboard";
+import { KAREBATA_APP_URL, buildPostShareUrl, extractSharedPostIdFromUrl, copyTextToClipboard, readTextFromClipboard } from "./utils/clipboard";
 import { isScrollInteractionBlocked } from "./utils/scrollGuard";
 import {
   extractVideoThumbnail,
@@ -75,6 +75,7 @@ import {
   savePostToFirestore,
   listenToFirestorePosts,
   fetchLatestFirestorePosts,
+  fetchPostByIdFromFirestore,
   deletePostFromFirestore,
   updatePostInFirestore,
   updatePostTextInFirestore,
@@ -329,6 +330,24 @@ export default function KarebaFeedFinal() {
     }
   }, [userReactions]);
 
+  // Reaksi emoji warga pada komentar (❤️, 😆, 🥲, 😱, 😡) tersimpan di perangkat lokal
+  const [commentUserReactions, setCommentUserReactions] = useState<Record<string, ReactionType>>(() => {
+    try {
+      const stored = localStorage.getItem("karebata_comment_user_reactions");
+      return stored ? JSON.parse(stored) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("karebata_comment_user_reactions", JSON.stringify(commentUserReactions));
+    } catch (e) {
+      console.warn("Gagal menyimpan comment user reactions:", e);
+    }
+  }, [commentUserReactions]);
+
   // Papan Teks Berjalan (Kabar Kilat & Warta Terkini + Info Iklan)
   const [bulletins, setBulletins] = useState<BulletinItem[]>([
     {
@@ -376,6 +395,11 @@ export default function KarebaFeedFinal() {
   const [searchCategory, setSearchCategory] = useState<SearchFilterCategory>("all");
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [activeDetailPost, setActiveDetailPost] = useState<PostItem | null>(null);
+  const [isSharedDetailOpen, setIsSharedDetailOpen] = useState(false);
+  const [pendingSharedPostId, setPendingSharedPostId] = useState<string | null>(() =>
+    extractSharedPostIdFromUrl()
+  );
+  const attemptedSharedFetchRef = useRef<Set<string>>(new Set());
   const [highlightedPostId, setHighlightedPostId] = useState<string | null>(null);
   const [highlightSource, setHighlightSource] = useState<"card" | "search" | "new_upload" | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -481,6 +505,12 @@ export default function KarebaFeedFinal() {
           setViewMode("feed");
         } else {
           setViewMode("login");
+        }
+      } else {
+        const nextSharedId = extractSharedPostIdFromUrl();
+        if (nextSharedId) {
+          setPendingSharedPostId(nextSharedId);
+          setViewMode("feed");
         }
       }
     };
@@ -2113,42 +2143,6 @@ export default function KarebaFeedFinal() {
     };
   }, []);
 
-  // Arahkan otomatis ke postingan spesifik saat tautan dibagikan dari WhatsApp / Facebook (#post-...)
-  const lastHandledHashPostRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (typeof window === "undefined" || viewMode !== "feed" || feed.length === 0) return;
-    const hash = window.location.hash || "";
-    if (!hash.startsWith("#post-")) return;
-    const targetPostId = hash.slice("#post-".length).trim();
-    if (!targetPostId || lastHandledHashPostRef.current === targetPostId) return;
-
-    const targetPost = feed.find((item) => item.id === targetPostId);
-    if (!targetPost) return;
-
-    lastHandledHashPostRef.current = targetPostId;
-    setHighlightedPostId(targetPostId);
-    setHighlightSource("card");
-
-    const scrollTimer = setTimeout(() => {
-      const el = document.getElementById(`feed-post-${targetPostId}`);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      try {
-        window.history.replaceState(null, "", window.location.pathname + window.location.search);
-      } catch {}
-    }, 250);
-
-    const clearHighlightTimer = setTimeout(() => {
-      setHighlightedPostId((prev) => (prev === targetPostId ? null : prev));
-    }, 4500);
-
-    return () => {
-      clearTimeout(scrollTimer);
-      clearTimeout(clearHighlightTimer);
-    };
-  }, [viewMode, feed]);
-
   // Sinkronisasi postingan real-time dari Firestore proyek pribadi
   useEffect(() => {
     const fallbackTimer = setTimeout(() => {
@@ -2508,6 +2502,71 @@ export default function KarebaFeedFinal() {
     incrementPostViewInFirestore(postId);
   }, []);
 
+  // Saat pengunjung membuka tautan yang dibagikan (?post=... atau #post-...), langsung buka berita penuh + komentarnya
+  useEffect(() => {
+    if (typeof window === "undefined" || viewMode !== "feed" || !pendingSharedPostId) return;
+    let isCancelled = false;
+
+    const openSharedFeedItem = (targetItem: FeedItem) => {
+      setActiveDetailPost({
+        id: targetItem.id,
+        title: targetItem.text,
+        loc: targetItem.location || "Kawasan Sekitar",
+        img: targetItem.img || "",
+        images: targetItem.images,
+        thumbnail: targetItem.thumbnail,
+        mediaType: targetItem.mediaType,
+        caption: targetItem.text,
+        createdAt: targetItem.time,
+        name: targetItem.name,
+        email: targetItem.email,
+        user: targetItem.user,
+        init: targetItem.init,
+        avatar: targetItem.avatar,
+        authorUid: targetItem.authorUid,
+        views: targetItem.views,
+        shares: targetItem.shares,
+        isEdited: targetItem.isEdited,
+        isMyPost: isMyPost(targetItem),
+      });
+      setIsSharedDetailOpen(true);
+      handleRegisterView(targetItem.id);
+      setPendingSharedPostId(null);
+      try {
+        window.history.replaceState(null, "", window.location.pathname);
+      } catch {}
+    };
+
+    const existingInFeed = feed.find((item) => item.id === pendingSharedPostId && !item.isHidden);
+    if (existingInFeed) {
+      openSharedFeedItem(existingInFeed);
+      return;
+    }
+
+    if (isInitialFeedLoading || attemptedSharedFetchRef.current.has(pendingSharedPostId)) {
+      return;
+    }
+    attemptedSharedFetchRef.current.add(pendingSharedPostId);
+
+    fetchPostByIdFromFirestore(pendingSharedPostId).then((fetched) => {
+      if (isCancelled) return;
+      if (fetched && !fetched.isHidden && fetched.approvalStatus !== "rejected") {
+        setFeed((prev) => (prev.some((p) => p.id === fetched.id) ? prev : [fetched, ...prev]));
+        openSharedFeedItem(fetched);
+      } else {
+        setPendingSharedPostId(null);
+        showToast("Kabar yang dibagikan tidak ditemukan atau telah dihapus.");
+        try {
+          window.history.replaceState(null, "", window.location.pathname);
+        } catch {}
+      }
+    });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [viewMode, pendingSharedPostId, feed, isInitialFeedLoading, handleRegisterView]);
+
   // Daftarkan pengamat scroll (IntersectionObserver) untuk menghitung tayangan secara otomatis saat kabar terlihat di layar
   useEffect(() => {
     if (typeof window === "undefined" || !("IntersectionObserver" in window)) return;
@@ -2820,46 +2879,120 @@ export default function KarebaFeedFinal() {
       .filter((item): item is PostItem => item !== null);
   }, [savedPostIds, feed, posts]);
 
-  // Handler Like pada Komentar (Wajib Login Google)
-  const handleLikeComment = (commentId: string) => {
+  // Mengambil reaksi emoji aktif milik pengguna saat ini pada sebuah komentar
+  const getResolvedCommentReaction = useCallback(
+    (postId: string, comment: CommentItem): ReactionType | undefined => {
+      const reactionKey = `${postId}::${comment.id}`;
+      const localReaction = commentUserReactions[reactionKey];
+      if (localReaction) return localReaction;
+      if (comment.userReaction) return comment.userReaction;
+
+      const userId1 = (currentUser?.email || "").trim().toLowerCase().replace(/\./g, "_").replace(/[@#$\[\]]/g, "_");
+      const userId2 = (currentUser?.uid || "").trim().toLowerCase().replace(/\./g, "_").replace(/[@#$\[\]]/g, "_");
+      const userId1Raw = (currentUser?.email || "").trim().replace(/\./g, "_").replace(/[@#$\[\]]/g, "_");
+      const userId2Raw = (currentUser?.uid || "").trim().replace(/\./g, "_").replace(/[@#$\[\]]/g, "_");
+
+      const map = comment.userReactions;
+      if (map && typeof map === "object") {
+        const serverReaction =
+          (userId1Raw && map[userId1Raw]) ||
+          (userId2Raw && map[userId2Raw]) ||
+          (userId1 && map[userId1]) ||
+          (userId2 && map[userId2]);
+        if (serverReaction) return serverReaction as ReactionType;
+        if (Object.keys(map).length > 0) return undefined;
+      }
+
+      return comment.isLiked ? "❤️" : undefined;
+    },
+    [commentUserReactions, currentUser?.email, currentUser?.uid]
+  );
+
+  // Handler Reaksi Emoji & Like pada Komentar (❤️, 😆, 🥲, 😱, 😡) — Wajib Login Google
+  const handleCommentReaction = (commentId: string, reaction: ReactionType | null) => {
     if (!activeCommentItem) return;
-    if (!requireLogin("comment", "Masuk dengan Akun Google terlebih dahulu untuk menyukai komentar warga.")) {
+    if (!requireLogin("comment", "Masuk dengan Akun Google terlebih dahulu untuk memberi reaksi pada komentar warga.")) {
       return;
     }
     const target = (activeCommentItem.comments || []).find((comm) => comm.id === commentId);
-    const isNowLiked = !(target?.isLiked);
+    if (!target) return;
+
+    const previousReaction = getResolvedCommentReaction(activeCommentItem.id, target) || null;
+    const isNowLiked = Boolean(reaction);
+    const reactionKey = `${activeCommentItem.id}::${commentId}`;
+
+    setCommentUserReactions((prev) => {
+      const next = { ...prev };
+      if (reaction) {
+        next[reactionKey] = reaction;
+      } else {
+        delete next[reactionKey];
+      }
+      return next;
+    });
+
+    const userIdentifier = currentUser?.email || currentUser?.uid || userName || "warga_kareba";
+    const safeKey = userIdentifier.trim().replace(/\./g, "_").replace(/[@#$\[\]]/g, "_");
+
+    const applyCommentReactionUpdate = (comm: CommentItem): CommentItem => {
+      if (comm.id !== commentId) return comm;
+      const curLikes = comm.likes ?? 0;
+      const updatedReactions: Record<string, number> = { ...(comm.reactions || {}) };
+      const explicitTotal = Object.values(updatedReactions).reduce((a, b) => a + b, 0);
+      if (curLikes > explicitTotal) {
+        updatedReactions["❤️"] = (updatedReactions["❤️"] || 0) + (curLikes - explicitTotal);
+      }
+
+      if (previousReaction && updatedReactions[previousReaction]) {
+        updatedReactions[previousReaction] = Math.max(0, updatedReactions[previousReaction] - 1);
+        if (updatedReactions[previousReaction] === 0) {
+          delete updatedReactions[previousReaction];
+        }
+      }
+
+      if (reaction) {
+        updatedReactions[reaction] = (updatedReactions[reaction] || 0) + 1;
+      }
+
+      const updatedUserReactions: Record<string, string> = { ...(comm.userReactions || {}) };
+      if (safeKey) {
+        if (reaction) {
+          updatedUserReactions[safeKey] = reaction;
+        } else {
+          delete updatedUserReactions[safeKey];
+        }
+      }
+
+      let newLikes = curLikes;
+      if (!previousReaction && reaction) {
+        newLikes = curLikes + 1;
+      } else if (previousReaction && !reaction) {
+        newLikes = Math.max(0, curLikes - 1);
+      }
+
+      return {
+        ...comm,
+        isLiked: isNowLiked,
+        likes: newLikes,
+        reactions: updatedReactions,
+        userReactions: updatedUserReactions,
+        userReaction: reaction || undefined,
+      };
+    };
+
+    const updatedComments = (activeCommentItem.comments || []).map(applyCommentReactionUpdate);
+
     setFeed((prevFeed) =>
       prevFeed.map((item) => {
         if (item.id === activeCommentItem.id) {
           return {
             ...item,
-            comments: (item.comments || []).map((comm) => {
-              if (comm.id === commentId) {
-                const currentLikes = comm.likes ?? 0;
-                return {
-                  ...comm,
-                  isLiked: isNowLiked,
-                  likes: isNowLiked ? currentLikes + 1 : Math.max(0, currentLikes - 1),
-                };
-              }
-              return comm;
-            }),
+            comments: (item.comments || []).map(applyCommentReactionUpdate),
           };
         }
         return item;
       })
     );
-    const updatedComments = (activeCommentItem.comments || []).map((comm) => {
-      if (comm.id === commentId) {
-        const currentLikes = comm.likes ?? 0;
-        return {
-          ...comm,
-          isLiked: isNowLiked,
-          likes: isNowLiked ? currentLikes + 1 : Math.max(0, currentLikes - 1),
-        };
-      }
-      return comm;
-    });
 
     setActiveCommentItem((prev) =>
       prev
@@ -2870,7 +3003,7 @@ export default function KarebaFeedFinal() {
         : null
     );
 
-    toggleCommentLikeInFirestore(activeCommentItem.id, commentId, isNowLiked);
+    toggleCommentLikeInFirestore(activeCommentItem.id, commentId, isNowLiked, userIdentifier, reaction);
   };
 
   // Handler Balas Komentar (Wajib Login Google)
@@ -3587,7 +3720,7 @@ export default function KarebaFeedFinal() {
 
   // Bagikan post
   const handleShare = (text: string, postId?: string) => {
-    const shareUrl = postId ? `${window.location.origin}/#post-${postId}` : window.location.href;
+    const shareUrl = postId ? buildPostShareUrl(postId) : window.location.href;
     if (navigator.share) {
       navigator
         .share({
@@ -4125,11 +4258,17 @@ export default function KarebaFeedFinal() {
         {activeDetailPost && (
           <PostDetailModal
             post={activeDetailPost}
+            feedItem={feed.find((f) => f.id === activeDetailPost.id)}
             views={feed.find((f) => f.id === activeDetailPost.id)?.views || activeDetailPost.views || 0}
-            onClose={() => setActiveDetailPost(null)}
+            onClose={() => {
+              setActiveDetailPost(null);
+              setIsSharedDetailOpen(false);
+            }}
             onShowToast={showToast}
             isOwner={activeDetailPost ? isMyPost(activeDetailPost) : false}
             isSaved={Boolean(activeDetailPost && savedPostIds.includes(activeDetailPost.id))}
+            isLoggedIn={Boolean(currentUser)}
+            isSharedLanding={isSharedDetailOpen}
             onToggleSave={handleToggleSave}
             onShare={handlePostShared}
             isLiked={Boolean(
@@ -5757,7 +5896,7 @@ export default function KarebaFeedFinal() {
                             id={`menu-copy-btn-${f.id}`}
                             type="button"
                             onClick={() => {
-                              copyTextToClipboard(`${window.location.origin}/#post-${f.id}`);
+                              copyTextToClipboard(buildPostShareUrl(f.id));
                               handlePostShared(f.id);
                               showToast("Tautan kabar berhasil disalin");
                               setActiveMenuPostId(null);
@@ -5951,7 +6090,7 @@ export default function KarebaFeedFinal() {
                 {activeSharePostId === f.id && (
                   <div className="mx-3.5 sm:mx-4 mt-2.5 px-3 py-0.5 bg-neutral-900 rounded-2xl border border-neutral-800 flex items-center flex-wrap justify-between gap-2 animate-fade-in">
                     <ShareBar
-                      newsUrl={`${window.location.origin}/#post-${f.id}`}
+                      newsUrl={buildPostShareUrl(f.id)}
                       title={f.text}
                       onShared={() => {
                         handlePostShared(f.id);
@@ -6746,6 +6885,7 @@ export default function KarebaFeedFinal() {
                   const isCommentAuthor = Boolean(currentUser && c.user === userName);
                   const isPostOwner = Boolean(currentUser && isMyPost(activeCommentItem));
                   const canDeleteComment = isCommentAuthor || isPostOwner;
+                  const resolvedCommentReaction = getResolvedCommentReaction(activeCommentItem.id, c);
 
                   return (
                     <div key={c.id} className="space-y-2">
@@ -6768,9 +6908,12 @@ export default function KarebaFeedFinal() {
                           </p>
 
                           <CommentActions
+                            commentId={c.id}
                             likes={c.likes ?? 0}
-                            isLiked={c.isLiked}
-                            onLike={() => handleLikeComment(c.id)}
+                            isLiked={Boolean(resolvedCommentReaction)}
+                            userReaction={resolvedCommentReaction}
+                            reactions={c.reactions}
+                            onReact={(reaction) => handleCommentReaction(c.id, reaction)}
                             onReply={() => handleReplyComment(c, c.id)}
                             onDelete={() =>
                               setCommentToDelete({
@@ -6791,6 +6934,7 @@ export default function KarebaFeedFinal() {
                           {replies.map((reply) => {
                             const isReplyAuthor = Boolean(currentUser && reply.user === userName);
                             const canDeleteReply = isReplyAuthor || isPostOwner;
+                            const resolvedReplyReaction = getResolvedCommentReaction(activeCommentItem.id, reply);
                             return (
                               <div
                                 key={reply.id}
@@ -6822,9 +6966,12 @@ export default function KarebaFeedFinal() {
                                   </p>
 
                                   <CommentActions
+                                    commentId={reply.id}
                                     likes={reply.likes ?? 0}
-                                    isLiked={reply.isLiked}
-                                    onLike={() => handleLikeComment(reply.id)}
+                                    isLiked={Boolean(resolvedReplyReaction)}
+                                    userReaction={resolvedReplyReaction}
+                                    reactions={reply.reactions}
+                                    onReact={(reaction) => handleCommentReaction(reply.id, reaction)}
                                     onReply={() => handleReplyComment(reply, c.id)}
                                     onDelete={() =>
                                       setCommentToDelete({
@@ -7389,13 +7536,19 @@ export default function KarebaFeedFinal() {
             post={activeDetailPost}
             feedItem={feed.find((f) => f.id === activeDetailPost.id)}
             views={feed.find((f) => f.id === activeDetailPost.id)?.views || activeDetailPost.views || 0}
-            onClose={() => setActiveDetailPost(null)}
+            onClose={() => {
+              setActiveDetailPost(null);
+              setIsSharedDetailOpen(false);
+            }}
             onShowToast={showToast}
             isOwner={activeDetailPost ? isMyPost(activeDetailPost) : false}
             isSaved={Boolean(activeDetailPost && savedPostIds.includes(activeDetailPost.id))}
             onToggleSave={handleToggleSave}
             onShare={handlePostShared}
             userName={userName}
+            initial={(userName?.[0] || "W").toUpperCase()}
+            isLoggedIn={Boolean(currentUser)}
+            isSharedLanding={isSharedDetailOpen}
             isLiked={Boolean(
               feed.find((f) => f.id === activeDetailPost.id)?.isLiked ||
               likedPostIds.includes(activeDetailPost.id)

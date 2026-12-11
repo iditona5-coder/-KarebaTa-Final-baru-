@@ -62,6 +62,9 @@ export interface CommentItem {
   time: string;
   likes?: number;
   isLiked?: boolean;
+  reactions?: Record<string, number>;
+  userReactions?: Record<string, string>;
+  userReaction?: ReactionType;
   parentId?: string;
   replyToUser?: string;
 }

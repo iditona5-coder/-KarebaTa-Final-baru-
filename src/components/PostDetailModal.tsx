@@ -1,19 +1,18 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   MapPin,
   Share2,
   Flag,
   Bookmark,
-  Heart,
   MoreHorizontal,
   Link2,
-  ShieldCheck,
   Edit3,
   Trash2,
   MessageSquare,
   Gift,
   Copy,
+  Send,
 } from "lucide-react";
 import { PostItem, FeedItem, ReactionType } from "../types";
 import { FeedMedia } from "./FeedMedia";
@@ -22,7 +21,7 @@ import { ReactionButton } from "./ReactionButton";
 import { ReactionBadge } from "./ReactionBadge";
 import { ExpandablePostText } from "./ExpandablePostText";
 import { KarebaPinIcon } from "./KarebaTaLogo";
-import { KAREBATA_APP_URL, copyTextToClipboard } from "../utils/clipboard";
+import { KAREBATA_APP_URL, buildPostShareUrl, copyTextToClipboard } from "../utils/clipboard";
 
 interface PostDetailModalProps {
   post: PostItem | null;
@@ -49,6 +48,8 @@ interface PostDetailModalProps {
   onOpenComments?: () => void;
   onOpenGift?: (item: FeedItem | PostItem) => void;
   minLikes?: number;
+  isSharedLanding?: boolean;
+  isLoggedIn?: boolean;
 }
 
 export const PostDetailModal: React.FC<PostDetailModalProps> = ({
@@ -76,15 +77,49 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
   onOpenComments,
   onOpenGift,
   minLikes = 500,
+  isSharedLanding = false,
+  isLoggedIn = false,
 }) => {
   const [isShareOpen, setIsShareOpen] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(Boolean(isSharedLanding));
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const shareOpenScrollTopRef = useRef<number>(0);
   const menuOpenScrollTopRef = useRef<number>(0);
 
+  useEffect(() => {
+    setIsExpanded(Boolean(isSharedLanding));
+    setIsShareOpen(false);
+    setIsMenuOpen(false);
+  }, [post?.id, isSharedLanding]);
+
   if (!post) return null;
+
+  const postComments = feedItem?.comments || [];
+  const previewComments = postComments.slice(-3);
+  const sharePostUrl = buildPostShareUrl(post.id);
+
+  const renderPreviewCommentText = (rawText: string) => {
+    const text = rawText || "";
+    const mentionRegex = /(^|\s)(@[A-Za-z0-9_.-]+)/g;
+    const parts: React.ReactNode[] = [];
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = mentionRegex.exec(text)) !== null) {
+      const leadingSpace = match[1] || "";
+      const mention = match[2];
+      const mentionStart = match.index + leadingSpace.length;
+      if (mentionStart > lastIndex) parts.push(text.slice(lastIndex, mentionStart));
+      parts.push(
+        <span key={`pm-${mentionStart}`} className="font-extrabold text-emerald-400">
+          {mention}
+        </span>
+      );
+      lastIndex = mentionStart + mention.length;
+    }
+    if (lastIndex < text.length) parts.push(text.slice(lastIndex));
+    return parts.length > 0 ? parts : text;
+  };
 
   const postViews = views ?? feedItem?.views ?? post.views ?? 0;
   const postShares = feedItem?.shares ?? post.shares ?? 0;
@@ -115,7 +150,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
         style={{ paddingTop: "env(safe-area-inset-top, 0px)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
         {/* Sticky Header Navigasi (Bersih tanpa icon X) */}
-        <header className="sticky top-0 z-40 bg-black border-b border-neutral-800 px-3.5 sm:px-4 py-3 flex items-center justify-between shadow-2xs shrink-0">
+        <header className="sticky top-0 z-40 bg-black border-b border-neutral-800 px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2 shadow-2xs shrink-0">
           <button
             id="close-post-fullscreen-btn"
             type="button"
@@ -124,8 +159,17 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
             aria-label="Kembali ke beranda"
           >
             <ArrowLeft className="w-5 h-5 text-neutral-100" />
-            <span>Kabar Warga</span>
+            <span>{isSharedLanding ? "Semua Kabar" : "Kabar Warga"}</span>
           </button>
+          {isSharedLanding && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-3 py-1 rounded-full bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-[11px] font-bold text-emerald-400 transition cursor-pointer shrink-0"
+            >
+              Lihat Beranda
+            </button>
+          )}
         </header>
 
         {/* Konten Postingan: TAMPILAN PERSIS SAMA SEPERTI DI FEED */}
@@ -338,7 +382,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                       id={`menu-detail-copy-btn-${post.id}`}
                       type="button"
                       onClick={() => {
-                        copyTextToClipboard(`${window.location.origin}/#post-${post.id}`);
+                        copyTextToClipboard(sharePostUrl);
                         if (onShare) onShare(post.id);
                         if (onShowToast) onShowToast("Tautan kabar berhasil disalin");
                         setIsMenuOpen(false);
@@ -537,7 +581,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
           {isShareOpen && (
             <div className="mx-3.5 sm:mx-4 mt-2.5 px-3 py-1 bg-neutral-900 rounded-2xl border border-neutral-800 flex items-center flex-wrap justify-between gap-2 animate-fade-in">
               <ShareBar
-                newsUrl={window.location.href}
+                newsUrl={sharePostUrl}
                 title={postText}
                 onShared={() => {
                   if (onShare) onShare(post.id);
@@ -545,6 +589,97 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                 onShowToast={onShowToast}
               />
             </div>
+          )}
+
+          {/* Bagian Komentar Warga Langsung di Halaman Detail (khususnya saat pengunjung membuka tautan dari WA/FB) */}
+          {onOpenComments && (
+            <section className="mx-3.5 sm:mx-4 mt-4 pt-3.5 border-t border-neutral-800/90 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wide text-neutral-200">
+                    Komentar Warga
+                  </h3>
+                  <span className="px-2 py-0.5 text-[11px] font-bold bg-neutral-800 text-neutral-300 rounded-full">
+                    {(commentsCount || postComments.length).toLocaleString("id-ID")}
+                  </span>
+                </div>
+                {(commentsCount > 0 || postComments.length > 0) && (
+                  <button
+                    type="button"
+                    onClick={onOpenComments}
+                    className="text-xs font-bold text-emerald-400 hover:underline cursor-pointer"
+                  >
+                    Lihat semua
+                  </button>
+                )}
+              </div>
+
+              {previewComments.length > 0 ? (
+                <div className="space-y-2">
+                  {previewComments.map((c) => (
+                    <div
+                      key={c.id}
+                      onClick={onOpenComments}
+                      className="flex items-start gap-2.5 bg-neutral-950 hover:bg-neutral-900/90 p-3 rounded-xl border border-neutral-800/90 cursor-pointer transition"
+                    >
+                      <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#00632B] to-[#004f22] border border-[#E5A000] text-white text-[11px] font-bold flex items-center justify-center shrink-0 select-none">
+                        {c.user?.[0] ? c.user[0].toUpperCase() : "W"}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-neutral-100 truncate">
+                            {c.user}
+                          </span>
+                          <span className="text-[10px] text-neutral-500 shrink-0">
+                            {c.time}
+                          </span>
+                        </div>
+                        <p className="text-xs text-neutral-300 mt-0.5 leading-relaxed line-clamp-3 break-words">
+                          {renderPreviewCommentText(c.text)}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-neutral-400 bg-neutral-950 border border-neutral-800/80 rounded-xl px-3.5 py-3">
+                  Belum ada komentar. Jadilah warga pertama yang memberikan tanggapan!
+                </p>
+              )}
+
+              {/* Kotak Pemicu Komentar Cepat */}
+              <button
+                id={`detail-quick-comment-cta-${post.id}`}
+                type="button"
+                onClick={onOpenComments}
+                className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700/80 text-left transition cursor-pointer active:scale-[0.99]"
+              >
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className="w-7 h-7 rounded-full bg-[#00632B] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    {isLoggedIn ? (initial || "W") : <MessageSquare className="w-3.5 h-3.5" />}
+                  </div>
+                  <span className="text-xs text-neutral-300 truncate">
+                    {isLoggedIn
+                      ? "Tulis komentar atau balas warga..."
+                      : "Ikut komentar? Ketuk untuk menulis & masuk Google"}
+                  </span>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-[#00632B] text-white text-[11px] font-bold flex items-center gap-1 shrink-0">
+                  <Send className="w-3 h-3" />
+                  <span>Komentar</span>
+                </span>
+              </button>
+
+              {isSharedLanding && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full py-2.5 px-4 rounded-2xl bg-neutral-950 hover:bg-neutral-900 border border-neutral-800 text-xs font-bold text-neutral-200 transition cursor-pointer"
+                >
+                  Jelajahi Kabar Warga Lainnya →
+                </button>
+              )}
+            </section>
           )}
         </article>
       </div>

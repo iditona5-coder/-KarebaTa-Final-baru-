@@ -48,7 +48,7 @@ import {
   User 
 } from 'firebase/auth';
 export type { User };
-import type { FeedItem, PostItem, CommentItem, ReportItem, HelpSettings, SponsorAd, AdSettings, AdminAuditLog, AdminAppConfig, UserProfile, UserWalletSettings } from '../types';
+import type { FeedItem, PostItem, CommentItem, ReportItem, HelpSettings, SponsorAd, AdSettings, AdminAuditLog, AdminAppConfig, UserProfile, UserWalletSettings, ReactionType } from '../types';
 import { DEFAULT_HELP_SETTINGS, DEFAULT_AD_SETTINGS, DEFAULT_ADMIN_APP_CONFIG } from '../types';
 import type { BulletinItem } from '../components/RunningTextBar';
 
@@ -265,6 +265,18 @@ export function listenToFirestorePosts(
   }
 }
 
+export async function fetchPostByIdFromFirestore(postId: string): Promise<FeedItem | null> {
+  if (!db || !postId) return null;
+  try {
+    const snap = await getDoc(doc(db, 'posts', postId));
+    if (!snap.exists()) return null;
+    return parsePostDoc(snap);
+  } catch (err) {
+    console.warn('[Firebase] Gagal mengambil detail postingan berdasarkan ID:', err);
+    return null;
+  }
+}
+
 /**
  * Mengambil (fetch on-demand) daftar postingan terbaru langsung dari server Firestore
  * Digunakan saat pengguna menarik layar ke bawah (penyegaran / pull-to-refresh)
@@ -416,11 +428,16 @@ export async function updatePostCommentsInFirestore(postId: string, comments: Co
 export async function toggleCommentLikeInFirestore(
   postId: string,
   commentId: string,
-  isNowLiked: boolean
+  isNowLiked: boolean,
+  userIdentifier?: string,
+  reaction?: ReactionType | null
 ): Promise<boolean> {
   if (!db || !postId || !commentId) return false;
   try {
     const postRef = doc(db, 'posts', postId);
+    const safeUser = (userIdentifier || '').trim();
+    const safeKey = safeUser.replace(/\./g, '_').replace(/[@#$\[\]]/g, '_');
+
     await runTransaction(db, async (tx: Transaction) => {
       const snap = await tx.get(postRef);
       if (!snap.exists()) return;
@@ -428,11 +445,66 @@ export async function toggleCommentLikeInFirestore(
       const existingComments: CommentItem[] = Array.isArray(data.comments) ? data.comments : [];
       const updated = existingComments.map((c) => {
         if (c.id !== commentId) return c;
-        const cur = c.likes ?? 0;
+
+        const curLikes = c.likes ?? 0;
+        const currentReactions: Record<string, number> =
+          c.reactions && typeof c.reactions === 'object' ? { ...c.reactions } : {};
+        const currentUserReactions: Record<string, string> =
+          c.userReactions && typeof c.userReactions === 'object' ? { ...c.userReactions } : {};
+
+        // Pertahankan hitungan like lama yang belum punya rincian emoji agar tidak hilang
+        const explicitTotal = Object.values(currentReactions).reduce((a, b) => a + b, 0);
+        if (curLikes > explicitTotal) {
+          currentReactions['❤️'] = (currentReactions['❤️'] || 0) + (curLikes - explicitTotal);
+        }
+
+        const effectiveReaction: ReactionType | null =
+          reaction !== undefined ? reaction : isNowLiked ? '❤️' : null;
+        const prevUserReaction = safeKey ? currentUserReactions[safeKey] || null : null;
+
+        if (prevUserReaction && currentReactions[prevUserReaction]) {
+          currentReactions[prevUserReaction] = Math.max(0, currentReactions[prevUserReaction] - 1);
+          if (currentReactions[prevUserReaction] === 0) {
+            delete currentReactions[prevUserReaction];
+          }
+        } else if (!prevUserReaction && !effectiveReaction && curLikes > 0 && currentReactions['❤️']) {
+          // Fallback jika komentar memakai format like lama tanpa userReactions
+          currentReactions['❤️'] = Math.max(0, currentReactions['❤️'] - 1);
+          if (currentReactions['❤️'] === 0) {
+            delete currentReactions['❤️'];
+          }
+        }
+
+        if (safeKey) {
+          if (effectiveReaction) {
+            currentUserReactions[safeKey] = effectiveReaction;
+          } else {
+            delete currentUserReactions[safeKey];
+          }
+        }
+
+        if (effectiveReaction) {
+          currentReactions[effectiveReaction] = (currentReactions[effectiveReaction] || 0) + 1;
+        }
+
+        const reactionSum = Object.values(currentReactions).reduce((a, b) => a + b, 0);
+        let newLikes = curLikes;
+        if (!prevUserReaction && effectiveReaction) {
+          newLikes = Math.max(curLikes + 1, reactionSum);
+        } else if (prevUserReaction && !effectiveReaction) {
+          newLikes = Math.max(0, Math.min(curLikes - 1, reactionSum));
+        } else if (!prevUserReaction && !effectiveReaction && curLikes > 0) {
+          newLikes = Math.max(0, curLikes - 1);
+        } else {
+          newLikes = Math.max(curLikes, reactionSum);
+        }
+
         return {
           ...c,
-          isLiked: isNowLiked,
-          likes: isNowLiked ? cur + 1 : Math.max(0, cur - 1),
+          isLiked: Boolean(effectiveReaction),
+          likes: newLikes,
+          reactions: currentReactions,
+          userReactions: currentUserReactions,
         };
       });
       tx.update(postRef, { comments: updated });
