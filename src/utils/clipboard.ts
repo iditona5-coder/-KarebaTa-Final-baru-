@@ -1,5 +1,8 @@
 export const KAREBATA_APP_URL = "https://kareba-ta-ugi99.web.app";
 
+// Sembunyikan sementara tombol Bagikan & tautan per postingan hingga hosting prabayar / server aktif siap
+export const SHOW_POST_SHARE_BUTTON = false;
+
 export function buildPostShareUrl(postId: string): string {
   const origin = typeof window !== "undefined" ? window.location.origin : KAREBATA_APP_URL;
   return `${origin}/?post=${encodeURIComponent(postId)}`;

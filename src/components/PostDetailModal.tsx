@@ -21,7 +21,7 @@ import { ReactionButton } from "./ReactionButton";
 import { ReactionBadge } from "./ReactionBadge";
 import { ExpandablePostText } from "./ExpandablePostText";
 import { KarebaPinIcon } from "./KarebaTaLogo";
-import { KAREBATA_APP_URL, buildPostShareUrl, copyTextToClipboard } from "../utils/clipboard";
+import { KAREBATA_APP_URL, SHOW_POST_SHARE_BUTTON, buildPostShareUrl, copyTextToClipboard } from "../utils/clipboard";
 
 interface PostDetailModalProps {
   post: PostItem | null;
@@ -378,20 +378,22 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                     </button>
 
                     {/* 4. Salin Tautan */}
-                    <button
-                      id={`menu-detail-copy-btn-${post.id}`}
-                      type="button"
-                      onClick={() => {
-                        copyTextToClipboard(sharePostUrl);
-                        if (onShare) onShare(post.id);
-                        if (onShowToast) onShowToast("Tautan kabar berhasil disalin");
-                        setIsMenuOpen(false);
-                      }}
-                      className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-neutral-800 transition cursor-pointer group"
-                    >
-                      <Link2 className="w-4 h-4 shrink-0 text-neutral-400 transition-transform group-hover:scale-110" />
-                      <span className="text-xs font-medium text-neutral-200">Salin Tautan</span>
-                    </button>
+                    {SHOW_POST_SHARE_BUTTON && (
+                      <button
+                        id={`menu-detail-copy-btn-${post.id}`}
+                        type="button"
+                        onClick={() => {
+                          copyTextToClipboard(sharePostUrl);
+                          if (onShare) onShare(post.id);
+                          if (onShowToast) onShowToast("Tautan kabar berhasil disalin");
+                          setIsMenuOpen(false);
+                        }}
+                        className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-neutral-800 transition cursor-pointer group"
+                      >
+                        <Link2 className="w-4 h-4 shrink-0 text-neutral-400 transition-transform group-hover:scale-110" />
+                        <span className="text-xs font-medium text-neutral-200">Salin Tautan</span>
+                      </button>
+                    )}
 
                     {/* 4. Salin Link Aplikasi Kareba'Ta */}
                     <button
@@ -543,24 +545,26 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                 </button>
               )}
 
-              <button
-                id={`share-detail-btn-${post.id}`}
-                type="button"
-                onClick={() => {
-                  shareOpenScrollTopRef.current = scrollContainerRef.current?.scrollTop ?? 0;
-                  setIsShareOpen((prev) => !prev);
-                }}
-                className={`flex items-center gap-1.5 py-1 transition cursor-pointer ${
-                  isShareOpen ? "text-emerald-400 font-bold" : "hover:text-emerald-400 text-neutral-400"
-                }`}
-                aria-label="Bagikan"
-              >
-                <Share2 className="w-4 h-4" />
-                <span>Bagikan</span>
-              </button>
+              {SHOW_POST_SHARE_BUTTON && (
+                <button
+                  id={`share-detail-btn-${post.id}`}
+                  type="button"
+                  onClick={() => {
+                    shareOpenScrollTopRef.current = scrollContainerRef.current?.scrollTop ?? 0;
+                    setIsShareOpen((prev) => !prev);
+                  }}
+                  className={`flex items-center gap-1.5 py-1 transition cursor-pointer ${
+                    isShareOpen ? "text-emerald-400 font-bold" : "hover:text-emerald-400 text-neutral-400"
+                  }`}
+                  aria-label="Bagikan"
+                >
+                  <Share2 className="w-4 h-4" />
+                  <span>Bagikan</span>
+                </button>
+              )}
             </div>
 
-            {postShares > 0 && (
+            {SHOW_POST_SHARE_BUTTON && postShares > 0 && (
               <button
                 id={`share-detail-count-${post.id}`}
                 type="button"
@@ -578,7 +582,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
           </div>
 
           {/* Bar Bagikan Interaktif (FB, WA, Salin) - Persis seperti di Feed */}
-          {isShareOpen && (
+          {SHOW_POST_SHARE_BUTTON && isShareOpen && (
             <div className="mx-3.5 sm:mx-4 mt-2.5 px-3 py-1 bg-neutral-900 rounded-2xl border border-neutral-800 flex items-center flex-wrap justify-between gap-2 animate-fade-in">
               <ShareBar
                 newsUrl={sharePostUrl}

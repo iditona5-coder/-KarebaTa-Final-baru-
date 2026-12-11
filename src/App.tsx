@@ -58,7 +58,7 @@ import { ReactionButton } from "./components/ReactionButton";
 import { ReactionBadge } from "./components/ReactionBadge";
 import { ProfileReactionStatsButton } from "./components/ProfileReactionStatsButton";
 import { ExpandablePostText } from "./components/ExpandablePostText";
-import { KAREBATA_APP_URL, buildPostShareUrl, extractSharedPostIdFromUrl, copyTextToClipboard, readTextFromClipboard } from "./utils/clipboard";
+import { KAREBATA_APP_URL, SHOW_POST_SHARE_BUTTON, buildPostShareUrl, extractSharedPostIdFromUrl, copyTextToClipboard, readTextFromClipboard } from "./utils/clipboard";
 import { isScrollInteractionBlocked } from "./utils/scrollGuard";
 import {
   extractVideoThumbnail,
@@ -5892,20 +5892,22 @@ export default function KarebaFeedFinal() {
                           </button>
 
                           {/* 4. Salin Tautan */}
-                          <button
-                            id={`menu-copy-btn-${f.id}`}
-                            type="button"
-                            onClick={() => {
-                              copyTextToClipboard(buildPostShareUrl(f.id));
-                              handlePostShared(f.id);
-                              showToast("Tautan kabar berhasil disalin");
-                              setActiveMenuPostId(null);
-                            }}
-                            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-neutral-800 transition cursor-pointer group"
-                          >
-                            <Link2 className="w-4 h-4 shrink-0 text-neutral-300 transition-transform group-hover:scale-110" />
-                            <span className="text-xs font-medium text-neutral-200">Salin Tautan</span>
-                          </button>
+                          {SHOW_POST_SHARE_BUTTON && (
+                            <button
+                              id={`menu-copy-btn-${f.id}`}
+                              type="button"
+                              onClick={() => {
+                                copyTextToClipboard(buildPostShareUrl(f.id));
+                                handlePostShared(f.id);
+                                showToast("Tautan kabar berhasil disalin");
+                                setActiveMenuPostId(null);
+                              }}
+                              className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-neutral-800 transition cursor-pointer group"
+                            >
+                              <Link2 className="w-4 h-4 shrink-0 text-neutral-300 transition-transform group-hover:scale-110" />
+                              <span className="text-xs font-medium text-neutral-200">Salin Tautan</span>
+                            </button>
+                          )}
 
                           {/* 4. Salin Link Aplikasi Kareba'Ta */}
                           <button
@@ -6058,21 +6060,23 @@ export default function KarebaFeedFinal() {
                       <span className="whitespace-nowrap font-bold">Komentar</span>
                     </button>
 
-                    <button
-                      id={`share-btn-${f.id}`}
-                      type="button"
-                      onClick={() => setActiveSharePostId((prev) => (prev === f.id ? null : f.id))}
-                      className={`flex items-center gap-1.5 py-1.5 min-h-[40px] cursor-pointer transition ${
-                        activeSharePostId === f.id ? "text-emerald-400 font-bold" : "hover:text-emerald-400 text-neutral-400"
-                      }`}
-                      aria-label="Bagikan"
-                    >
-                      <Share2 className="w-[clamp(18px,4.8vw,21px)] h-[clamp(18px,4.8vw,21px)] text-neutral-400" />
-                      <span className="whitespace-nowrap font-bold">Bagikan</span>
-                    </button>
+                    {SHOW_POST_SHARE_BUTTON && (
+                      <button
+                        id={`share-btn-${f.id}`}
+                        type="button"
+                        onClick={() => setActiveSharePostId((prev) => (prev === f.id ? null : f.id))}
+                        className={`flex items-center gap-1.5 py-1.5 min-h-[40px] cursor-pointer transition ${
+                          activeSharePostId === f.id ? "text-emerald-400 font-bold" : "hover:text-emerald-400 text-neutral-400"
+                        }`}
+                        aria-label="Bagikan"
+                      >
+                        <Share2 className="w-[clamp(18px,4.8vw,21px)] h-[clamp(18px,4.8vw,21px)] text-neutral-400" />
+                        <span className="whitespace-nowrap font-bold">Bagikan</span>
+                      </button>
+                    )}
                   </div>
 
-                  {(f.shares || 0) > 0 && (
+                  {SHOW_POST_SHARE_BUTTON && (f.shares || 0) > 0 && (
                     <button
                       id={`share-count-${f.id}`}
                       type="button"
@@ -6087,7 +6091,7 @@ export default function KarebaFeedFinal() {
                 </div>
 
                 {/* Bar Bagikan Interaktif (FB, WA, Salin) */}
-                {activeSharePostId === f.id && (
+                {SHOW_POST_SHARE_BUTTON && activeSharePostId === f.id && (
                   <div className="mx-3.5 sm:mx-4 mt-2.5 px-3 py-0.5 bg-neutral-900 rounded-2xl border border-neutral-800 flex items-center flex-wrap justify-between gap-2 animate-fade-in">
                     <ShareBar
                       newsUrl={buildPostShareUrl(f.id)}
