@@ -90,12 +90,12 @@ export function ShareBar({ newsUrl, title, onShared, onShowToast }: ShareBarProp
         onClick={copyLink}
         className={`flex flex-row items-center gap-1.5 px-3.5 py-2 rounded-full transition active:scale-95 cursor-pointer border shadow-2xs ${
           copied
-            ? "bg-emerald-500 text-white border-emerald-500"
-            : "bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border-neutral-700"
+            ? "bg-[#00632B] text-white border-[#00632B]"
+            : "bg-[#F0F2F5] hover:bg-neutral-200 text-neutral-800 border-neutral-300"
         }`}
         aria-label="Salin Tautan Berita"
       >
-        <Link2 size={15} className={copied ? "text-white" : "text-neutral-200"} />
+        <Link2 size={15} className={copied ? "text-white" : "text-neutral-700"} />
         <span className="text-xs font-semibold leading-none">
           {copied ? "Tersalin!" : "Salin"}
         </span>

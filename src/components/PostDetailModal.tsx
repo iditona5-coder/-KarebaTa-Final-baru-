@@ -111,7 +111,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
       const mentionStart = match.index + leadingSpace.length;
       if (mentionStart > lastIndex) parts.push(text.slice(lastIndex, mentionStart));
       parts.push(
-        <span key={`pm-${mentionStart}`} className="font-extrabold text-emerald-400">
+        <span key={`pm-${mentionStart}`} className="font-extrabold text-[#00632B]">
           {mention}
         </span>
       );
@@ -141,31 +141,31 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black flex justify-center overflow-hidden overscroll-none select-none animate-fade-in"
+      className="fixed inset-0 z-50 bg-[#F0F2F5] flex justify-center overflow-hidden overscroll-none select-none animate-fade-in"
       style={{ overscrollBehavior: "none" }}
     >
       <div
         id="post-fullscreen-modal"
-        className="w-full h-full max-w-[500px] mx-auto box-border bg-black flex flex-col relative overflow-hidden"
+        className="w-full h-full max-w-[500px] mx-auto box-border bg-white flex flex-col relative overflow-hidden"
         style={{ paddingTop: "env(safe-area-inset-top, 0px)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
         {/* Sticky Header Navigasi (Bersih tanpa icon X) */}
-        <header className="sticky top-0 z-40 bg-black border-b border-neutral-800 px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2 shadow-2xs shrink-0">
+        <header className="sticky top-0 z-40 bg-white border-b border-neutral-200 px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2 shadow-2xs shrink-0">
           <button
             id="close-post-fullscreen-btn"
             type="button"
             onClick={onClose}
-            className="flex items-center gap-2 text-neutral-100 hover:text-emerald-400 transition active:scale-95 cursor-pointer font-bold text-sm"
+            className="flex items-center gap-2 text-neutral-900 hover:text-[#00632B] transition active:scale-95 cursor-pointer font-bold text-sm"
             aria-label="Kembali ke beranda"
           >
-            <ArrowLeft className="w-5 h-5 text-neutral-100" />
+            <ArrowLeft className="w-5 h-5 text-neutral-800" />
             <span>{isSharedLanding ? "Semua Kabar" : "Kabar Warga"}</span>
           </button>
           {isSharedLanding && (
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1 rounded-full bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-[11px] font-bold text-emerald-400 transition cursor-pointer shrink-0"
+              className="px-3 py-1 rounded-full bg-[#F0F2F5] hover:bg-neutral-200 border border-neutral-300 text-[11px] font-bold text-[#00632B] transition cursor-pointer shrink-0"
             >
               Lihat Beranda
             </button>
@@ -189,18 +189,18 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
               setIsMenuOpen(false);
             }
           }}
-          className="flex-1 bg-black overflow-y-auto overscroll-contain"
+          className="flex-1 bg-white overflow-y-auto overscroll-contain"
           style={{ overscrollBehavior: "contain", WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}
         >
           <article
             id={`feed-post-${post.id}`}
-            className="w-full bg-black space-y-3 pt-3.5 pb-6"
+            className="w-full bg-white space-y-3 pt-3.5 pb-6"
           >
           {/* Post Header: Responsif & rapih di semua ukuran layar */}
           <div className="px-3.5 sm:px-4 flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
               {/* Ikon Profil: Selalu Huruf Pertama Nama Pengguna */}
-              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#00632B] to-[#0A8742] ring-2 ring-emerald-500/30 ring-offset-1 ring-offset-black flex items-center justify-center text-xs font-bold text-white shadow-xs shrink-0 select-none">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#00632B] to-[#0A8742] ring-2 ring-emerald-500/30 ring-offset-1 ring-offset-white flex items-center justify-center text-xs font-bold text-white shadow-xs shrink-0 select-none">
                 {isOwner
                   ? initial
                   : ((post.user || "").replace(/^@/, "").trim()[0] || authorInit || "K").toUpperCase()}
@@ -208,22 +208,22 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-x-1.5 gap-y-0.5 min-w-0 flex-wrap">
-                  <span className="text-[14px] font-bold text-neutral-100 tracking-[-0.01em] truncate max-w-full">
+                  <span className="text-[14px] font-bold text-[#1C1E21] tracking-[-0.01em] truncate max-w-full">
                     {authorName.startsWith("@") ? authorName : `@${authorName}`}
                   </span>
-                  <span className="text-[11px] text-neutral-600 shrink-0 select-none">·</span>
-                  <span className="text-[12px] text-neutral-400 font-medium shrink-0 whitespace-nowrap">
+                  <span className="text-[11px] text-neutral-400 shrink-0 select-none">·</span>
+                  <span className="text-[12px] text-[#65676B] font-medium shrink-0 whitespace-nowrap">
                     {postTime}
                   </span>
                   {isPostEdited && (
-                    <span className="text-[10px] text-neutral-400 italic shrink-0" title="Kabar ini telah diedit">
+                    <span className="text-[10px] text-[#65676B] italic shrink-0" title="Kabar ini telah diedit">
                       • (diedit)
                     </span>
                   )}
                 </div>
                 {postLocation && (
-                  <div className="flex items-center gap-1 text-[11px] text-neutral-400 mt-0.5 min-w-0">
-                    <MapPin className="w-3 h-3 text-yellow-500 shrink-0 inline" />
+                  <div className="flex items-center gap-1 text-[11px] text-[#65676B] mt-0.5 min-w-0">
+                    <MapPin className="w-3 h-3 text-amber-500 shrink-0 inline" />
                     <span className="truncate">{postLocation}</span>
                   </div>
                 )}
@@ -241,10 +241,10 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                   }
                   setIsMenuOpen((prev) => !prev);
                 }}
-                className="p-1.5 text-neutral-400 hover:text-neutral-100 hover:bg-neutral-800 rounded-full transition cursor-pointer"
+                className="p-1.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded-full transition cursor-pointer"
                 aria-label="Opsi postingan"
               >
-                <MoreHorizontal className="w-5 h-5 text-neutral-400" />
+                <MoreHorizontal className="w-5 h-5 text-neutral-500" />
               </button>
 
               {/* Dropdown Menu Titik 3 */}
@@ -258,7 +258,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                     onClick={() => setIsMenuOpen(false)}
                   />
                   <div
-                    className="absolute right-0 top-9 z-40 w-52 max-w-[calc(100vw-2rem)] bg-neutral-900 rounded-2xl shadow-xl border border-neutral-700 py-1.5 animate-in fade-in zoom-in-95 duration-100 overflow-hidden"
+                    className="absolute right-0 top-9 z-40 w-52 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-neutral-200 py-1.5 animate-in fade-in zoom-in-95 duration-100 overflow-hidden"
                   >
                     {/* 1. Opsi Simpan Kabar */}
                     {onToggleSave && (
@@ -269,20 +269,20 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                           onToggleSave(post.id);
                           setIsMenuOpen(false);
                         }}
-                        className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-neutral-800 transition cursor-pointer group"
+                        className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-neutral-100 transition cursor-pointer group"
                       >
                         <Bookmark
                           className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
                             isSaved
-                              ? "fill-emerald-400 text-emerald-400"
-                              : "text-neutral-400"
+                              ? "fill-[#00632B] text-[#00632B]"
+                              : "text-neutral-600"
                           }`}
                         />
                         <div className="min-w-0 flex-1">
-                          <p className={`text-xs font-bold leading-tight ${isSaved ? "text-emerald-400" : "text-neutral-100"}`}>
+                          <p className={`text-xs font-bold leading-tight ${isSaved ? "text-[#00632B]" : "text-neutral-900"}`}>
                             {isSaved ? "Batal Simpan" : "Simpan Kabar"}
                           </p>
-                          <p className="text-[10px] text-neutral-400 leading-tight mt-0.5">
+                          <p className="text-[10px] text-neutral-500 leading-tight mt-0.5">
                             {isSaved ? "Keluarkan dari koleksi simpanan" : "Simpan untuk dibaca nanti"}
                           </p>
                         </div>
@@ -300,14 +300,14 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                               onEdit(post);
                               setIsMenuOpen(false);
                             }}
-                            className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-emerald-950/60 transition cursor-pointer group text-emerald-400"
+                            className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-emerald-50 transition cursor-pointer group text-[#00632B]"
                           >
-                            <Edit3 className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110 text-emerald-400" />
+                            <Edit3 className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110 text-[#00632B]" />
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-bold leading-tight text-emerald-400">
+                              <p className="text-xs font-bold leading-tight text-[#00632B]">
                                 Edit Kabar
                               </p>
-                              <p className="text-[10px] text-neutral-400 leading-tight mt-0.5">
+                              <p className="text-[10px] text-neutral-500 leading-tight mt-0.5">
                                 Ubah teks, foto/video, atau lokasi
                               </p>
                             </div>
@@ -321,14 +321,14 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                               onDelete(post);
                               setIsMenuOpen(false);
                             }}
-                            className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-rose-950/60 transition cursor-pointer group text-rose-400"
+                            className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-rose-50 transition cursor-pointer group text-rose-600"
                           >
-                            <Trash2 className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110 text-rose-400" />
+                            <Trash2 className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110 text-rose-600" />
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-bold leading-tight text-rose-400">
+                              <p className="text-xs font-bold leading-tight text-rose-600">
                                 Hapus Kabar
                               </p>
-                              <p className="text-[10px] text-rose-400/80 leading-tight mt-0.5">
+                              <p className="text-[10px] text-rose-500 leading-tight mt-0.5">
                                 Hapus postingan Anda
                               </p>
                             </div>
@@ -345,14 +345,14 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                             onReport(post.id, post.user || "kabar_warga");
                             setIsMenuOpen(false);
                           }}
-                          className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-rose-950/60 transition cursor-pointer group text-rose-400"
+                          className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-rose-50 transition cursor-pointer group text-rose-600"
                         >
-                          <Flag className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110 text-rose-400" />
+                          <Flag className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110 text-rose-600" />
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold leading-tight text-rose-400">
+                            <p className="text-xs font-bold leading-tight text-rose-600">
                               Laporkan Kabar
                             </p>
-                            <p className="text-[10px] text-rose-400/80 leading-tight mt-0.5">
+                            <p className="text-[10px] text-rose-500 leading-tight mt-0.5">
                               Laporkan jika melanggar
                             </p>
                           </div>
@@ -360,7 +360,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                       )
                     )}
 
-                    <div className="my-1 border-t border-neutral-800" />
+                    <div className="my-1 border-t border-neutral-200" />
 
                     {/* 3. Salin Teks Postingan */}
                     <button
@@ -371,10 +371,10 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                         if (onShowToast) onShowToast("Teks kabar berhasil disalin!");
                         setIsMenuOpen(false);
                       }}
-                      className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-neutral-800 transition cursor-pointer group"
+                      className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-neutral-100 transition cursor-pointer group"
                     >
-                      <Copy className="w-4 h-4 shrink-0 text-neutral-300 transition-transform group-hover:scale-110" />
-                      <span className="text-xs font-medium text-neutral-200">Salin Teks</span>
+                      <Copy className="w-4 h-4 shrink-0 text-neutral-600 transition-transform group-hover:scale-110" />
+                      <span className="text-xs font-medium text-neutral-800">Salin Teks</span>
                     </button>
 
                     {/* 4. Salin Tautan */}
@@ -388,10 +388,10 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                           if (onShowToast) onShowToast("Tautan kabar berhasil disalin");
                           setIsMenuOpen(false);
                         }}
-                        className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-neutral-800 transition cursor-pointer group"
+                        className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-neutral-100 transition cursor-pointer group"
                       >
-                        <Link2 className="w-4 h-4 shrink-0 text-neutral-400 transition-transform group-hover:scale-110" />
-                        <span className="text-xs font-medium text-neutral-200">Salin Tautan</span>
+                        <Link2 className="w-4 h-4 shrink-0 text-neutral-600 transition-transform group-hover:scale-110" />
+                        <span className="text-xs font-medium text-neutral-800">Salin Tautan</span>
                       </button>
                     )}
 
@@ -404,14 +404,14 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                         if (onShowToast) onShowToast("Link Kareba'Ta berhasil disalin!");
                         setIsMenuOpen(false);
                       }}
-                      className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-emerald-950/60 transition cursor-pointer group"
+                      className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-emerald-50 transition cursor-pointer group"
                     >
                       <KarebaPinIcon size={16} className="shrink-0 transition-transform group-hover:scale-110" />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold leading-tight text-emerald-400">
+                        <p className="text-xs font-bold leading-tight text-[#00632B]">
                           Link Kareba&apos;Ta
                         </p>
-                        <p className="text-[10px] text-neutral-400 leading-tight mt-0.5">
+                        <p className="text-[10px] text-neutral-500 leading-tight mt-0.5">
                           Klik untuk salin link aplikasi
                         </p>
                       </div>
@@ -448,8 +448,8 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
             </div>
           ) : (
             <div className="w-full px-4 pt-1 pb-2">
-              <div className="w-full p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-neutral-900 via-neutral-900 to-emerald-950/30 border border-neutral-800 shadow-2xs">
-                <p className="text-base sm:text-lg font-bold text-neutral-100 leading-relaxed tracking-tight whitespace-pre-wrap break-words select-text">
+              <div className="w-full p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-50/70 via-white to-amber-50/40 border border-neutral-200 shadow-2xs">
+                <p className="text-base sm:text-lg font-bold text-[#1C1E21] leading-relaxed tracking-tight whitespace-pre-wrap break-words select-text">
                   {postText}
                 </p>
                 {onOpenGift && likeCount >= minLikes && (
@@ -460,7 +460,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                         e.stopPropagation();
                         onOpenGift(feedItem || post);
                       }}
-                      className="px-3 py-1.5 rounded-full bg-neutral-800 hover:bg-neutral-700 text-white border border-neutral-700 transition cursor-pointer shadow-sm flex items-center gap-1.5 text-xs font-semibold active:scale-95"
+                      className="px-3 py-1.5 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white border border-neutral-700 transition cursor-pointer shadow-sm flex items-center gap-1.5 text-xs font-semibold active:scale-95"
                       aria-label="Pa'bere"
                     >
                       <Gift className="w-3.5 h-3.5 text-white shrink-0" />
@@ -488,7 +488,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
 
           {/* Baris Ringkasan Reaksi (Kiri) & Jumlah Komentar (Kanan) */}
           {(likeCount > 0 || commentsCount > 0) && (
-            <div className="px-3.5 sm:px-4 pb-1.5 flex items-center flex-wrap justify-between gap-2 text-xs text-neutral-400">
+            <div className="px-3.5 sm:px-4 pb-1.5 flex items-center flex-wrap justify-between gap-2 text-xs text-neutral-600">
               <div className="min-w-0">
                 {likeCount > 0 && (
                   <ReactionBadge
@@ -503,7 +503,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                   id={`comment-detail-count-${post.id}`}
                   type="button"
                   onClick={() => onOpenComments?.()}
-                  className="text-xs font-medium text-neutral-400 hover:text-emerald-400 hover:underline transition cursor-pointer ml-auto shrink-0 whitespace-nowrap"
+                  className="text-xs font-medium text-neutral-600 hover:text-[#00632B] hover:underline transition cursor-pointer ml-auto shrink-0 whitespace-nowrap"
                 >
                   {commentsCount.toLocaleString("id-ID")} Komentar
                 </button>
@@ -512,7 +512,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
           )}
 
           {/* Post Actions: Suka / Reaksi, Komentar, Bagikan (Kiri) & Jumlah Share (Kanan Sejajar Icon Share) */}
-          <div className="px-3.5 sm:px-4 flex items-center flex-wrap justify-between gap-x-2 gap-y-1 text-xs font-semibold text-neutral-400">
+          <div className="px-3.5 sm:px-4 flex items-center flex-wrap justify-between gap-x-2 gap-y-1 text-xs font-semibold text-neutral-600">
             <div className="flex items-center flex-wrap gap-x-4 sm:gap-x-6 gap-y-1 min-w-0">
               {onReact ? (
                 <ReactionButton
@@ -537,7 +537,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                   id={`comment-detail-btn-${post.id}`}
                   type="button"
                   onClick={onOpenComments}
-                  className="flex items-center gap-1.5 py-1 transition cursor-pointer hover:text-emerald-400 text-neutral-400"
+                  className="flex items-center gap-1.5 py-1 transition cursor-pointer hover:text-[#00632B] text-neutral-600"
                   aria-label="Komentar"
                 >
                   <MessageSquare className="w-4 h-4" />
@@ -554,7 +554,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                     setIsShareOpen((prev) => !prev);
                   }}
                   className={`flex items-center gap-1.5 py-1 transition cursor-pointer ${
-                    isShareOpen ? "text-emerald-400 font-bold" : "hover:text-emerald-400 text-neutral-400"
+                    isShareOpen ? "text-[#00632B] font-bold" : "hover:text-[#00632B] text-neutral-600"
                   }`}
                   aria-label="Bagikan"
                 >
@@ -572,7 +572,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                   shareOpenScrollTopRef.current = scrollContainerRef.current?.scrollTop ?? 0;
                   setIsShareOpen((prev) => !prev);
                 }}
-                className="text-xs font-medium text-neutral-400 hover:text-emerald-400 hover:underline transition cursor-pointer ml-auto shrink-0 whitespace-nowrap"
+                className="text-xs font-medium text-neutral-600 hover:text-[#00632B] hover:underline transition cursor-pointer ml-auto shrink-0 whitespace-nowrap"
                 aria-label={`Dibagikan ${postShares.toLocaleString("id-ID")} kali`}
                 title={`Dibagikan ${postShares.toLocaleString("id-ID")} kali`}
               >
@@ -583,7 +583,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
 
           {/* Bar Bagikan Interaktif (FB, WA, Salin) - Persis seperti di Feed */}
           {SHOW_POST_SHARE_BUTTON && isShareOpen && (
-            <div className="mx-3.5 sm:mx-4 mt-2.5 px-3 py-1 bg-neutral-900 rounded-2xl border border-neutral-800 flex items-center flex-wrap justify-between gap-2 animate-fade-in">
+            <div className="mx-3.5 sm:mx-4 mt-2.5 px-3 py-1 bg-[#F0F2F5] rounded-2xl border border-neutral-200 flex items-center flex-wrap justify-between gap-2 animate-fade-in">
               <ShareBar
                 newsUrl={sharePostUrl}
                 title={postText}
@@ -597,13 +597,13 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
 
           {/* Bagian Komentar Warga Langsung di Halaman Detail (khususnya saat pengunjung membuka tautan dari WA/FB) */}
           {onOpenComments && (
-            <section className="mx-3.5 sm:mx-4 mt-4 pt-3.5 border-t border-neutral-800/90 space-y-3">
+            <section className="mx-3.5 sm:mx-4 mt-4 pt-3.5 border-t border-neutral-200 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xs font-extrabold uppercase tracking-wide text-neutral-200">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wide text-neutral-800">
                     Komentar Warga
                   </h3>
-                  <span className="px-2 py-0.5 text-[11px] font-bold bg-neutral-800 text-neutral-300 rounded-full">
+                  <span className="px-2 py-0.5 text-[11px] font-bold bg-[#F0F2F5] text-neutral-700 rounded-full">
                     {(commentsCount || postComments.length).toLocaleString("id-ID")}
                   </span>
                 </div>
@@ -611,7 +611,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={onOpenComments}
-                    className="text-xs font-bold text-emerald-400 hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#00632B] hover:underline cursor-pointer"
                   >
                     Lihat semua
                   </button>
@@ -624,21 +624,21 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                     <div
                       key={c.id}
                       onClick={onOpenComments}
-                      className="flex items-start gap-2.5 bg-neutral-950 hover:bg-neutral-900/90 p-3 rounded-xl border border-neutral-800/90 cursor-pointer transition"
+                      className="flex items-start gap-2.5 bg-[#F0F2F5] hover:bg-neutral-200/70 p-3 rounded-2xl border border-neutral-200/80 cursor-pointer transition"
                     >
                       <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#00632B] to-[#004f22] border border-[#E5A000] text-white text-[11px] font-bold flex items-center justify-center shrink-0 select-none">
                         {c.user?.[0] ? c.user[0].toUpperCase() : "W"}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-neutral-100 truncate">
+                          <span className="text-xs font-bold text-neutral-900 truncate">
                             {c.user}
                           </span>
                           <span className="text-[10px] text-neutral-500 shrink-0">
                             {c.time}
                           </span>
                         </div>
-                        <p className="text-xs text-neutral-300 mt-0.5 leading-relaxed line-clamp-3 break-words">
+                        <p className="text-xs text-neutral-800 mt-0.5 leading-relaxed line-clamp-3 break-words">
                           {renderPreviewCommentText(c.text)}
                         </p>
                       </div>
@@ -646,7 +646,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-neutral-400 bg-neutral-950 border border-neutral-800/80 rounded-xl px-3.5 py-3">
+                <p className="text-xs text-neutral-600 bg-[#F0F2F5] border border-neutral-200 rounded-xl px-3.5 py-3">
                   Belum ada komentar. Jadilah warga pertama yang memberikan tanggapan!
                 </p>
               )}
@@ -656,13 +656,13 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                 id={`detail-quick-comment-cta-${post.id}`}
                 type="button"
                 onClick={onOpenComments}
-                className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700/80 text-left transition cursor-pointer active:scale-[0.99]"
+                className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-[#F0F2F5] hover:bg-neutral-200/80 border border-neutral-200 text-left transition cursor-pointer active:scale-[0.99]"
               >
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <div className="w-7 h-7 rounded-full bg-[#00632B] text-white text-xs font-bold flex items-center justify-center shrink-0">
                     {isLoggedIn ? (initial || "W") : <MessageSquare className="w-3.5 h-3.5" />}
                   </div>
-                  <span className="text-xs text-neutral-300 truncate">
+                  <span className="text-xs text-neutral-600 truncate">
                     {isLoggedIn
                       ? "Tulis komentar atau balas warga..."
                       : "Ikut komentar? Ketuk untuk menulis & masuk Google"}
@@ -678,7 +678,7 @@ export const PostDetailModal: React.FC<PostDetailModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full py-2.5 px-4 rounded-2xl bg-neutral-950 hover:bg-neutral-900 border border-neutral-800 text-xs font-bold text-neutral-200 transition cursor-pointer"
+                  className="w-full py-2.5 px-4 rounded-2xl bg-[#F0F2F5] hover:bg-neutral-200 border border-neutral-200 text-xs font-bold text-neutral-800 transition cursor-pointer"
                 >
                   Jelajahi Kabar Warga Lainnya →
                 </button>

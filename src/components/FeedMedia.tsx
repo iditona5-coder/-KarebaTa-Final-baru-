@@ -748,7 +748,7 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
     return (
       <>
         <div
-          className={`w-full relative overflow-hidden bg-black flex items-center justify-center select-none feed-media-wrapper ${className}`}
+          className={`w-full relative overflow-hidden bg-neutral-100 flex items-center justify-center select-none feed-media-wrapper ${className}`}
           style={{
             width: "100%",
             minWidth: "100%",
@@ -934,7 +934,7 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
             openFullscreen(idx);
           }
         }}
-        className={`relative overflow-hidden bg-neutral-900 cursor-pointer select-none group ${extraClass}`}
+        className={`relative overflow-hidden bg-neutral-100 cursor-pointer select-none group ${extraClass}`}
         style={{ touchAction: "pan-y" }}
       >
         <img
@@ -955,17 +955,17 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
     return (
       <>
         <div
-          className={`w-full relative overflow-hidden bg-black select-none feed-media-wrapper ${className}`}
+          className={`w-full relative overflow-hidden bg-white select-none feed-media-wrapper ${className}`}
           style={{ width: "100%", minWidth: "100%", touchAction: "pan-y" }}
         >
           {count === 2 && (
-            <div className="grid grid-cols-2 gap-[2px] w-full h-[260px] sm:h-[300px] bg-black">
+            <div className="grid grid-cols-2 gap-[2px] w-full h-[260px] sm:h-[300px] bg-white">
               {galleryImages.slice(0, 2).map((imgUrl, idx) => renderTile(imgUrl, idx))}
             </div>
           )}
 
           {count === 3 && (
-            <div className="grid grid-cols-2 grid-rows-2 gap-[2px] w-full h-[300px] sm:h-[340px] bg-black">
+            <div className="grid grid-cols-2 grid-rows-2 gap-[2px] w-full h-[300px] sm:h-[340px] bg-white">
               {renderTile(galleryImages[0], 0, "row-span-2")}
               {renderTile(galleryImages[1], 1)}
               {renderTile(galleryImages[2], 2)}
@@ -973,13 +973,13 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
           )}
 
           {count === 4 && (
-            <div className="grid grid-cols-2 grid-rows-2 gap-[2px] w-full h-[320px] sm:h-[360px] bg-black">
+            <div className="grid grid-cols-2 grid-rows-2 gap-[2px] w-full h-[320px] sm:h-[360px] bg-white">
               {galleryImages.slice(0, 4).map((imgUrl, idx) => renderTile(imgUrl, idx))}
             </div>
           )}
 
           {count >= 5 && (
-            <div className="flex flex-col gap-[2px] w-full h-[320px] sm:h-[360px] bg-black">
+            <div className="flex flex-col gap-[2px] w-full h-[320px] sm:h-[360px] bg-white">
               <div className="grid grid-cols-2 gap-[2px] flex-1 min-h-0">
                 {renderTile(galleryImages[0], 0)}
                 {renderTile(galleryImages[1], 1)}
@@ -1038,7 +1038,7 @@ export const FeedMedia: React.FC<FeedMediaProps> = ({
   return (
     <>
       <div
-        className={`w-full relative overflow-hidden bg-neutral-950 flex items-center justify-center select-none feed-media-wrapper ${className}`}
+        className={`w-full relative overflow-hidden bg-neutral-100 flex items-center justify-center select-none feed-media-wrapper ${className}`}
         style={{
           width: "100%",
           minWidth: "100%",

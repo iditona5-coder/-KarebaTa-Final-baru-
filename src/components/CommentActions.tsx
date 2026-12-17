@@ -217,7 +217,7 @@ export function CommentActions({
       >
         {showPicker && (
           <div
-            className={`absolute left-0 z-50 w-max max-w-[calc(100vw-32px)] flex flex-row items-center flex-nowrap gap-0.5 sm:gap-1 px-1.5 py-1 bg-neutral-900/95 backdrop-blur-md rounded-full border border-neutral-700/90 shadow-[0_8px_24px_-4px_rgba(0,0,0,0.7),0_2px_6px_-1px_rgba(0,0,0,0.35)] select-none ${
+            className={`absolute left-0 z-50 w-max max-w-[calc(100vw-32px)] flex flex-row items-center flex-nowrap gap-0.5 sm:gap-1 px-1.5 py-1 bg-white/95 backdrop-blur-md rounded-full border border-neutral-200 shadow-[0_8px_24px_-4px_rgba(0,0,0,0.16),0_2px_6px_-1px_rgba(0,0,0,0.08)] select-none ${
               openBelow ? "top-full mt-1.5" : "bottom-full mb-1.5"
             }`}
             role="toolbar"
@@ -233,8 +233,8 @@ export function CommentActions({
                   onClick={(e) => handleSelectReaction(item.type, e)}
                   className={`shrink-0 w-[clamp(28px,7.5vw,34px)] h-[clamp(28px,7.5vw,34px)] rounded-full flex items-center justify-center cursor-pointer touch-manipulation transition-transform duration-150 hover:scale-[1.18] active:scale-110 focus:outline-none ${
                     isSelected
-                      ? `${item.activeBg} ring-1 ring-neutral-600`
-                      : "hover:bg-neutral-800"
+                      ? `${item.activeBg} ring-1 ring-neutral-300`
+                      : "hover:bg-neutral-100"
                   }`}
                   aria-label={item.label}
                 >
@@ -263,7 +263,7 @@ export function CommentActions({
           className={`flex flex-row items-center gap-1 transition-colors cursor-pointer active:scale-95 py-0.5 ${
             activeReactionInfo
               ? `${activeReactionInfo.color} font-bold`
-              : "text-neutral-400 hover:text-neutral-200"
+              : "text-neutral-600 hover:text-neutral-900"
           }`}
           aria-label={activeReactionInfo ? activeReactionInfo.label : "Suka komentar (tahan untuk emoji)"}
           title="Ketuk untuk suka, tahan untuk pilih emoji"
@@ -275,7 +275,7 @@ export function CommentActions({
               <span className="text-sm leading-none select-none">{activeReactionInfo.type}</span>
             )
           ) : (
-            <Heart className="w-3.5 h-3.5 text-neutral-400" />
+            <Heart className="w-3.5 h-3.5 text-neutral-500" />
           )}
           <span className="text-[12px]">
             {activeReactionInfo ? activeReactionInfo.label : "Suka"}
@@ -287,10 +287,10 @@ export function CommentActions({
       <button
         type="button"
         onClick={onReply}
-        className="flex flex-row items-center gap-1 text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer active:scale-95 py-0.5"
+        className="flex flex-row items-center gap-1 text-neutral-600 hover:text-neutral-900 transition-colors cursor-pointer active:scale-95 py-0.5"
         aria-label="Balas komentar"
       >
-        <MessageSquare className="w-3.5 h-3.5 text-neutral-400" />
+        <MessageSquare className="w-3.5 h-3.5 text-neutral-500" />
         <span className="text-[12px]">Balas</span>
       </button>
 
@@ -299,10 +299,10 @@ export function CommentActions({
         <button
           type="button"
           onClick={onDelete}
-          className="flex flex-row items-center gap-1 text-red-500 hover:text-red-600 transition-colors cursor-pointer active:scale-95 py-0.5"
+          className="flex flex-row items-center gap-1 text-red-600 hover:text-red-700 transition-colors cursor-pointer active:scale-95 py-0.5"
           aria-label="Hapus komentar"
         >
-          <Trash2 className="w-3.5 h-3.5 text-red-500" />
+          <Trash2 className="w-3.5 h-3.5 text-red-600" />
           <span className="text-[12px]">Hapus</span>
         </button>
       )}
@@ -310,20 +310,20 @@ export function CommentActions({
       {/* Ringkasan Emoji & Jumlah Reaksi Komentar */}
       {likes > 0 && (
         <div
-          className="ml-auto inline-flex items-center gap-1 text-neutral-400"
+          className="ml-auto inline-flex items-center gap-1 text-neutral-600"
           aria-label={`${likes} reaksi komentar`}
         >
           <div className="flex items-center -space-x-1 shrink-0">
             {(topEmojis.length > 0 ? topEmojis : ["❤️"]).map((em) => (
               <span
                 key={em}
-                className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-neutral-900 border border-neutral-700 text-[9.5px] leading-none select-none"
+                className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white border border-neutral-200 text-[9.5px] shadow-2xs leading-none select-none"
               >
                 {em}
               </span>
             ))}
           </div>
-          <span className="text-[11px] font-semibold text-neutral-300 tabular-nums">
+          <span className="text-[11px] font-semibold text-neutral-600 tabular-nums">
             {likes}
           </span>
         </div>

@@ -3128,7 +3128,7 @@ export default function KarebaFeedFinal() {
         parts.push(text.slice(lastIndex, mentionStart));
       }
       parts.push(
-        <span key={`mention-${mentionStart}`} className="font-extrabold text-emerald-400">
+        <span key={`mention-${mentionStart}`} className="font-extrabold text-[#00632B]">
           {mention}
         </span>
       );
@@ -4210,8 +4210,8 @@ export default function KarebaFeedFinal() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-black flex items-center justify-center">
-            <div className="w-7 h-7 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+          <div className="min-h-screen bg-[#F0F2F5] flex items-center justify-center">
+            <div className="w-7 h-7 border-3 border-[#00632B] border-t-transparent rounded-full animate-spin" />
           </div>
         }
       >
@@ -4331,8 +4331,8 @@ export default function KarebaFeedFinal() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-black flex items-center justify-center">
-            <div className="w-7 h-7 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+          <div className="min-h-screen bg-[#F0F2F5] flex items-center justify-center">
+            <div className="w-7 h-7 border-3 border-[#00632B] border-t-transparent rounded-full animate-spin" />
           </div>
         }
       >
@@ -4356,8 +4356,8 @@ export default function KarebaFeedFinal() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-black flex items-center justify-center">
-            <div className="w-7 h-7 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+          <div className="min-h-screen bg-[#F0F2F5] flex items-center justify-center">
+            <div className="w-7 h-7 border-3 border-[#00632B] border-t-transparent rounded-full animate-spin" />
           </div>
         }
       >
@@ -4380,8 +4380,8 @@ export default function KarebaFeedFinal() {
 
   return (
     <>
-    <div className="w-full box-border bg-black text-neutral-100 flex justify-center selection:bg-[#00632B] selection:text-white min-h-screen">
-      <div id="karebata-feed-app" className={`w-full max-w-[500px] mx-auto box-border bg-black relative font-sans flex flex-col min-h-screen ${selectedImage ? "pb-36" : displayFeed.length === 0 ? "pb-28" : "pb-16"}`}>
+    <div className="w-full box-border bg-[#F0F2F5] text-neutral-900 flex justify-center selection:bg-[#00632B] selection:text-white min-h-screen">
+      <div id="karebata-feed-app" className={`w-full max-w-[500px] mx-auto box-border bg-[#F0F2F5] relative font-sans flex flex-col min-h-screen shadow-xs ${selectedImage ? "pb-36" : displayFeed.length === 0 ? "pb-28" : "pb-16"}`}>
         {/* INPUT TERSEMBUNYI - INI KUNCINYA, TIDAK KELIHATAN */}
         <input
           id="custom-file-input"
@@ -4450,7 +4450,7 @@ export default function KarebaFeedFinal() {
         {/* APP HEADER & PAPAN TEKS BERJALAN DI BAWAH BAR - Menempel Kokoh di Atas (Fixed Top) */}
         <div
           id="sticky-header-container"
-          className="fixed top-0 left-0 right-0 z-40 bg-black w-full max-w-[500px] mx-auto box-border border-b border-neutral-800 overflow-hidden"
+          className="fixed top-0 left-0 right-0 z-40 bg-white w-full max-w-[500px] mx-auto box-border border-b border-neutral-200 shadow-2xs overflow-hidden"
           style={{
             paddingTop: "env(safe-area-inset-top, 0px)",
           }}
@@ -4458,7 +4458,7 @@ export default function KarebaFeedFinal() {
           <header
             id="karebata-feed-header"
             dir="ltr"
-            className="bg-black border-b border-neutral-800 px-3 sm:px-4 py-2 sm:py-2.5 flex items-center flex-wrap justify-between gap-1.5 transition-all duration-150 min-h-[52px] w-full box-border"
+            className="bg-white border-b border-neutral-200 px-3 sm:px-4 py-2 sm:py-2.5 flex items-center flex-wrap justify-between gap-1.5 transition-all duration-150 min-h-[52px] w-full box-border"
           >
             {isSearchOpen ? (
               /* SAAT PENCARIAN AKTIF: LOGO, ICON KAMERA, DAN ICON MEDIA HILANG, TAMPIL BAR PENCARIAN BERSIH */
@@ -4470,8 +4470,8 @@ export default function KarebaFeedFinal() {
                 }}
                 className="w-full flex items-center flex-wrap gap-2 py-0.5 animate-fade-in min-w-0"
               >
-                <div className="flex-1 min-w-[150px] flex items-center gap-2 bg-neutral-900 rounded-full px-3 sm:px-3.5 py-1.5 border border-neutral-700 focus-within:border-emerald-500 focus-within:bg-neutral-950 transition">
-                  <Search className="w-4 h-4 text-neutral-400 shrink-0" />
+                <div className="flex-1 min-w-[150px] flex items-center gap-2 bg-[#F0F2F5] rounded-full px-3 sm:px-3.5 py-1.5 border border-neutral-200 focus-within:border-[#00632B] focus-within:bg-white transition">
+                  <Search className="w-4 h-4 text-neutral-500 shrink-0" />
                   <input
                     id="header-search-input"
                     type="search"
@@ -4481,7 +4481,7 @@ export default function KarebaFeedFinal() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Cari berita, lokasi, atau nama akun..."
-                    className="w-full min-w-0 bg-transparent text-sm text-neutral-100 placeholder-neutral-500 outline-none"
+                    className="w-full min-w-0 bg-transparent text-sm text-neutral-900 placeholder-neutral-500 outline-none"
                   />
                   {searchQuery && (
                     <button
@@ -4490,7 +4490,7 @@ export default function KarebaFeedFinal() {
                         setSearchQuery("");
                         setHighlightedPostId(null);
                       }}
-                      className="p-1 text-neutral-400 hover:text-neutral-200 rounded-full hover:bg-neutral-800 transition cursor-pointer"
+                      className="p-1 text-neutral-500 hover:text-neutral-800 rounded-full hover:bg-neutral-200 transition cursor-pointer"
                       aria-label="Hapus ketikan"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -4506,7 +4506,7 @@ export default function KarebaFeedFinal() {
                     setSearchQuery("");
                     setHighlightedPostId(null);
                   }}
-                  className="text-xs font-semibold text-neutral-300 hover:text-white px-2 py-1.5 rounded-lg hover:bg-neutral-800 transition cursor-pointer shrink-0"
+                  className="text-xs font-semibold text-neutral-600 hover:text-neutral-900 px-2 py-1.5 rounded-lg hover:bg-neutral-100 transition cursor-pointer shrink-0"
                 >
                   Batal
                 </button>
@@ -4531,7 +4531,7 @@ export default function KarebaFeedFinal() {
                   {newIncomingPostIds.length > 0 ? (
                     <span
                       id="logo-new-posts-badge"
-                      className="absolute -top-1 right-0 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center border-2 border-black leading-none shadow-md pointer-events-none animate-fade-in"
+                      className="absolute -top-1 right-0 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center border-2 border-white leading-none shadow-md pointer-events-none animate-fade-in"
                     >
                       {newIncomingPostIds.length > 99 ? "99+" : newIncomingPostIds.length}
                     </span>
@@ -4539,23 +4539,23 @@ export default function KarebaFeedFinal() {
                     <span
                       id="logo-app-update-badge"
                       title="Pembaruan fitur aplikasi tersedia"
-                      className="absolute -top-1 right-0 w-[18px] h-[18px] rounded-full bg-emerald-500 text-black flex items-center justify-center border-2 border-black shadow-md pointer-events-none animate-fade-in"
+                      className="absolute -top-1 right-0 w-[18px] h-[18px] rounded-full bg-[#00632B] text-white flex items-center justify-center border-2 border-white shadow-md pointer-events-none animate-fade-in"
                     >
                       <RefreshCw className="w-2.5 h-2.5 stroke-[2.75]" />
                     </span>
                   ) : null}
                 </button>
-                <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
+                <div className="flex items-center gap-1.5 shrink-0 ml-auto">
                   <button
                     id="header-search-trigger"
                     type="button"
                     onClick={() => {
                       setIsSearchOpen(true);
                     }}
-                    className="w-[clamp(36px,9.5vw,40px)] h-[clamp(36px,9.5vw,40px)] text-neutral-200 hover:text-emerald-400 hover:bg-neutral-800 rounded-full transition-all duration-150 active:scale-90 flex items-center justify-center cursor-pointer"
+                    className="w-[clamp(36px,9.5vw,40px)] h-[clamp(36px,9.5vw,40px)] bg-[#F0F2F5] text-neutral-800 hover:text-[#00632B] hover:bg-neutral-200 rounded-full transition-all duration-150 active:scale-90 flex items-center justify-center cursor-pointer"
                     aria-label="Cari"
                   >
-                    <Search className="w-[clamp(20px,5.5vw,23px)] h-[clamp(20px,5.5vw,23px)]" strokeWidth={2.2} />
+                    <Search className="w-[clamp(19px,5.2vw,22px)] h-[clamp(19px,5.2vw,22px)]" strokeWidth={2.2} />
                   </button>
 
                   <button
@@ -4564,8 +4564,8 @@ export default function KarebaFeedFinal() {
                     onClick={() => setIsInboxOpen(true)}
                     className={`relative w-[clamp(36px,9.5vw,40px)] h-[clamp(36px,9.5vw,40px)] rounded-full transition-all duration-150 active:scale-90 flex items-center justify-center cursor-pointer ${
                       isAdminApprovalActive && pendingApprovalPosts.length > 0
-                        ? "text-amber-300 bg-amber-500/15 ring-1 ring-amber-400/60 hover:bg-amber-500/25"
-                        : "text-neutral-200 hover:text-emerald-400 hover:bg-neutral-800"
+                        ? "text-amber-800 bg-amber-100 ring-1 ring-amber-400 hover:bg-amber-200"
+                        : "bg-[#F0F2F5] text-neutral-800 hover:text-[#00632B] hover:bg-neutral-200"
                     }`}
                     aria-label={
                       isAdminApprovalActive && pendingApprovalPosts.length > 0
@@ -4577,7 +4577,7 @@ export default function KarebaFeedFinal() {
                       <span
                         id="admin-pending-notif-badge"
                         title={`${pendingApprovalPosts.length} kabar menunggu persetujuan admin`}
-                        className="absolute -top-1.5 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1 px-1.5 h-[15px] rounded-full bg-amber-400 text-black text-[9px] font-extrabold tracking-tight border border-black shadow-sm leading-none whitespace-nowrap pointer-events-none"
+                        className="absolute -top-1.5 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1 px-1.5 h-[15px] rounded-full bg-amber-400 text-black text-[9px] font-extrabold tracking-tight border border-white shadow-sm leading-none whitespace-nowrap pointer-events-none"
                       >
                         <span className="relative flex h-1.5 w-1.5 shrink-0">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-black opacity-60" />
@@ -4587,7 +4587,7 @@ export default function KarebaFeedFinal() {
                       </span>
                     )}
                     <Mail
-                      className={`w-[clamp(20px,5.5vw,23px)] h-[clamp(20px,5.5vw,23px)] ${
+                      className={`w-[clamp(19px,5.2vw,22px)] h-[clamp(19px,5.2vw,22px)] ${
                         isAdminApprovalActive && pendingApprovalPosts.length > 0 ? "mt-1" : ""
                       }`}
                       strokeWidth={2.2}
@@ -4597,8 +4597,8 @@ export default function KarebaFeedFinal() {
                         className={`absolute ${
                           isAdminApprovalActive && pendingApprovalPosts.length > 0
                             ? "bottom-0 right-0"
-                            : "top-0.5 right-0.5"
-                        } min-w-[17px] h-[17px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center border-2 border-black leading-none shadow-2xs`}
+                            : "-top-0.5 -right-0.5"
+                        } min-w-[17px] h-[17px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white leading-none shadow-2xs`}
                       >
                         {unreadCommentNotifCount > 9 ? "9+" : unreadCommentNotifCount}
                       </span>
@@ -4618,10 +4618,10 @@ export default function KarebaFeedFinal() {
           {uploadStatus === "uploading" && (
             <div
               id="fb-style-upload-bar"
-              className="w-full box-border bg-neutral-950 border-t border-neutral-800 px-3 sm:px-3.5 py-2 flex items-center flex-wrap gap-2.5 sm:gap-3 shadow-2xs animate-fade-in select-none"
+              className="w-full box-border bg-white border-t border-neutral-200 px-3 sm:px-3.5 py-2 flex items-center flex-wrap gap-2.5 sm:gap-3 shadow-2xs animate-fade-in select-none"
             >
               {/* Thumbnail Media yang Sedang Diunggah */}
-              <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-neutral-800 bg-neutral-900 flex items-center justify-center">
+              <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-neutral-200 bg-neutral-100 flex items-center justify-center">
                 {uploadingItem?.mediaType === "video" ? (
                   <div className="w-full h-full flex items-center justify-center bg-neutral-900 text-white">
                     <Video className="w-4 h-4 text-emerald-400" />
@@ -4644,18 +4644,18 @@ export default function KarebaFeedFinal() {
               {/* Progress Bar & Keterangan Horizontal Ala FB */}
               <div className="flex-1 min-w-[140px] flex flex-col justify-center">
                 <div className="flex items-center flex-wrap justify-between gap-1.5">
-                  <span className="text-xs font-bold text-neutral-100 truncate">
+                  <span className="text-xs font-bold text-neutral-900 truncate">
                     {uploadingItem?.title || "Mengunggah kiriman..."}
                   </span>
-                  <span className="text-[11px] font-semibold text-emerald-400 shrink-0 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                  <span className="text-[11px] font-semibold text-[#00632B] shrink-0 flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#00632B] animate-ping" />
                     Mengunggah...
                   </span>
                 </div>
 
                 {/* Garis Progres Berjalan Horizontal Ala FB */}
-                <div className="w-full h-1.5 bg-neutral-800 rounded-full overflow-hidden mt-1.5 border border-neutral-700 relative">
-                  <div className="h-full bg-gradient-to-r from-[#00632B] via-emerald-400 to-[#00632B] rounded-full w-full animate-pulse" />
+                <div className="w-full h-1.5 bg-neutral-200 rounded-full overflow-hidden mt-1.5 border border-neutral-300 relative">
+                  <div className="h-full bg-gradient-to-r from-[#00632B] via-emerald-500 to-[#00632B] rounded-full w-full animate-pulse" />
                 </div>
               </div>
             </div>
@@ -4667,14 +4667,14 @@ export default function KarebaFeedFinal() {
               id="fb-style-upload-success-bar"
               className={`w-full box-border border-t px-3 sm:px-3.5 py-2 flex items-center flex-wrap gap-2.5 sm:gap-3 shadow-2xs animate-fade-in select-none ${
                 lastUploadedPost.approvalStatus === "pending"
-                  ? "bg-amber-950/60 border-amber-700/60"
-                  : "bg-emerald-950/60 border-emerald-700/60"
+                  ? "bg-amber-50 border-amber-200"
+                  : "bg-emerald-50 border-emerald-200"
               }`}
             >
               {/* Thumbnail Media Berhasil Diunggah */}
               <div
-                className={`relative w-10 h-10 rounded-lg overflow-hidden shrink-0 border bg-neutral-900 flex items-center justify-center shadow-2xs ${
-                  lastUploadedPost.approvalStatus === "pending" ? "border-amber-600/60" : "border-emerald-600/60"
+                className={`relative w-10 h-10 rounded-lg overflow-hidden shrink-0 border bg-white flex items-center justify-center shadow-2xs ${
+                  lastUploadedPost.approvalStatus === "pending" ? "border-amber-300" : "border-emerald-300"
                 }`}
               >
                 {lastUploadedPost.mediaType === "video" ? (
@@ -4688,9 +4688,9 @@ export default function KarebaFeedFinal() {
                     className="w-full h-full object-cover"
                   />
                 ) : lastUploadedPost.approvalStatus === "pending" ? (
-                  <Clock className="w-5 h-5 text-amber-400" />
+                  <Clock className="w-5 h-5 text-amber-600" />
                 ) : (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                  <CheckCircle2 className="w-5 h-5 text-[#00632B]" />
                 )}
                 <div
                   className={`absolute -bottom-0.5 -right-0.5 rounded-full p-0.5 shadow-2xs ${
@@ -4709,7 +4709,7 @@ export default function KarebaFeedFinal() {
               <div className="flex-1 min-w-[140px]">
                 <div
                   className={`flex items-center gap-1 text-xs font-bold ${
-                    lastUploadedPost.approvalStatus === "pending" ? "text-amber-300" : "text-emerald-300"
+                    lastUploadedPost.approvalStatus === "pending" ? "text-amber-800" : "text-[#00632B]"
                   }`}
                 >
                   <span>
@@ -4718,7 +4718,7 @@ export default function KarebaFeedFinal() {
                       : "Berita berhasil diunggah"}
                   </span>
                 </div>
-                <p className="text-[11px] font-medium text-neutral-200 truncate mt-0.5">
+                <p className="text-[11px] font-medium text-neutral-700 truncate mt-0.5">
                   {lastUploadedPost.title}
                 </p>
               </div>
@@ -4749,7 +4749,7 @@ export default function KarebaFeedFinal() {
                     }
                     setLastUploadedPost(null);
                   }}
-                  className="p-1 text-neutral-400 hover:text-neutral-200 rounded-md transition cursor-pointer"
+                  className="p-1 text-neutral-500 hover:text-neutral-800 rounded-md transition cursor-pointer"
                   aria-label="Tutup notifikasi"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -4763,7 +4763,7 @@ export default function KarebaFeedFinal() {
         {hasAppUpdate && !isAppUpdateBannerDismissed && !isSearchOpen && (
           <div
             id="app-update-banner"
-            className="fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 pl-3 pr-1.5 py-1.5 rounded-full bg-neutral-900/95 backdrop-blur-md border border-emerald-500/60 shadow-lg text-white animate-fade-in max-w-[calc(100vw-24px)]"
+            className="fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 pl-3 pr-1.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-[#00632B]/40 shadow-lg text-neutral-900 animate-fade-in max-w-[calc(100vw-24px)]"
             style={{
               top: "calc(84px + env(safe-area-inset-top, 0px))",
             }}
@@ -4771,15 +4771,15 @@ export default function KarebaFeedFinal() {
             <button
               type="button"
               onClick={applyAppUpdate}
-              className="flex items-center gap-1.5 text-xs font-bold text-emerald-300 hover:text-emerald-200 cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-1.5 text-xs font-bold text-[#00632B] hover:text-[#004f22] cursor-pointer whitespace-nowrap"
             >
-              <RefreshCw className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <RefreshCw className="w-3.5 h-3.5 text-[#00632B] shrink-0" />
               <span>Versi baru tersedia · Perbarui</span>
             </button>
             <button
               type="button"
               onClick={() => setIsAppUpdateBannerDismissed(true)}
-              className="p-1 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition cursor-pointer shrink-0"
+              className="p-1 rounded-full text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100 transition cursor-pointer shrink-0"
               aria-label="Tutup info pembaruan"
             >
               <X className="w-3.5 h-3.5" />
@@ -4805,22 +4805,22 @@ export default function KarebaFeedFinal() {
         />
 
         {/* PROFIL WARGA - Pengunjung bisa membaca bebas dan masuk Google saat ingin berinteraksi */}
-          <section id="profile-section" className="w-full box-border pt-6 pb-4 px-3 sm:px-4 flex items-center flex-wrap justify-between gap-2.5 bg-black border-b border-neutral-800">
+          <section id="profile-section" className="w-full box-border pt-5 pb-4 px-3 sm:px-4 flex items-center flex-wrap justify-between gap-2.5 bg-white border-b border-neutral-200">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             {/* Ikon Profil: Huruf Pertama Nama Pengguna (atau P untuk Pengunjung) */}
             <div className="shrink-0">
-              <div className="w-[clamp(46px,13vw,56px)] h-[clamp(46px,13vw,56px)] rounded-full bg-gradient-to-tr from-[#00632B] via-[#007A35] to-[#0A8742] ring-2 ring-emerald-500/35 ring-offset-2 ring-offset-black flex items-center justify-center text-[clamp(19px,5.5vw,24px)] font-bold shadow-xs text-white select-none tracking-tight">
+              <div className="w-[clamp(46px,13vw,56px)] h-[clamp(46px,13vw,56px)] rounded-full bg-gradient-to-tr from-[#00632B] via-[#007A35] to-[#0A8742] ring-2 ring-[#00632B]/25 ring-offset-2 ring-offset-white flex items-center justify-center text-[clamp(19px,5.5vw,24px)] font-bold shadow-xs text-white select-none tracking-tight">
                 {currentUser ? initial : "P"}
               </div>
             </div>
             <div className="min-w-0 flex-1">
               {currentUser ? (
                 <>
-                  <h2 className="font-bold text-[clamp(15.5px,4.5vw,18.5px)] text-neutral-100 tracking-[-0.015em] truncate">
+                  <h2 className="font-bold text-[clamp(15.5px,4.5vw,18.5px)] text-neutral-900 tracking-[-0.015em] truncate">
                     {userName ? (userName.startsWith("@") ? userName.replace(/^@/, "") : userName) : "Warga Kareba'Ta"}
                   </h2>
                   <p
-                    className="text-[clamp(12px,3.4vw,13.5px)] text-neutral-400 font-normal mt-0.5 truncate"
+                    className="text-[clamp(12px,3.4vw,13.5px)] text-neutral-500 font-normal mt-0.5 truncate"
                     title={userEmail || `@${userName.replace(/^@/, "").toLowerCase()}`}
                   >
                     {userEmail || `@${userName.replace(/^@/, "").toLowerCase()}`}
@@ -4828,10 +4828,10 @@ export default function KarebaFeedFinal() {
                 </>
               ) : (
                 <>
-                  <h2 className="font-bold text-[clamp(15.5px,4.5vw,18.5px)] text-neutral-100 tracking-[-0.015em] truncate">
+                  <h2 className="font-bold text-[clamp(15.5px,4.5vw,18.5px)] text-neutral-900 tracking-[-0.015em] truncate">
                     Pengunjung
                   </h2>
-                  <p className="text-[clamp(11.5px,3.2vw,13px)] text-neutral-400 font-normal mt-0.5 truncate">
+                  <p className="text-[clamp(11.5px,3.2vw,13px)] text-neutral-500 font-normal mt-0.5 truncate">
                     Masuk Google untuk posting, reaksi &amp; komentar
                   </p>
                 </>
@@ -4851,11 +4851,11 @@ export default function KarebaFeedFinal() {
                   }
                   setViewMode("admin");
                 }}
-                className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-xl text-emerald-300 bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-700/60 transition active:scale-95 cursor-pointer shadow-2xs"
+                className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-xl text-[#00632B] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition active:scale-95 cursor-pointer shadow-2xs"
                 title="Buka Dasbor Admin"
                 aria-label="Dasbor Admin"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#00632B]" />
                 <span>Admin</span>
               </button>
             )}
@@ -4863,7 +4863,7 @@ export default function KarebaFeedFinal() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-300 bg-rose-950/60 hover:bg-rose-900/60 rounded-xl border border-rose-800/60 transition active:scale-95 cursor-pointer shadow-2xs"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl border border-rose-200 transition active:scale-95 cursor-pointer shadow-2xs"
                 aria-label="Keluar akun Google"
               >
                 <LogOut className="w-3.5 h-3.5" />
@@ -4890,20 +4890,20 @@ export default function KarebaFeedFinal() {
 
         {/* PERINGATAN RESMI JIKA AKUN DITANGGUHKAN OLEH ADMIN */}
         {currentBanStatus.isBanned && (
-          <div id="banned-account-alert" className="mx-3 sm:mx-4 my-3 p-3.5 sm:p-4 box-border bg-gradient-to-r from-rose-950/80 via-red-950/70 to-neutral-950 border-2 border-rose-700/70 rounded-2xl shadow-sm text-rose-100 animate-fade-in">
+          <div id="banned-account-alert" className="mx-3 sm:mx-4 my-3 p-3.5 sm:p-4 box-border bg-rose-50 border-2 border-rose-200 rounded-2xl shadow-sm text-rose-950 animate-fade-in">
             <div className="flex items-start flex-wrap gap-3">
               <div className="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-xs">
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div className="flex-1 min-w-[180px]">
-                <h3 className="font-extrabold text-sm sm:text-base text-rose-100 leading-snug">
+                <h3 className="font-extrabold text-sm sm:text-base text-rose-950 leading-snug">
                   Tabe' akun Anda telah ditangguhkan karena melanggar aturan komunitas.
                 </h3>
-                <p className="text-xs text-rose-300 mt-1 leading-relaxed">
+                <p className="text-xs text-rose-800 mt-1 leading-relaxed">
                   Fitur untuk membuat postingan kabar baru dan mengirim komentar telah dinonaktifkan sementara oleh Pengelola.
                 </p>
                 {currentBanStatus.banRecord?.reason && (
-                  <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 bg-neutral-900 border border-rose-800/70 rounded-lg text-xs font-semibold text-rose-200">
+                  <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-rose-200 rounded-lg text-xs font-semibold text-rose-900">
                     <span>Alasan:</span>
                     <span className="font-normal">{currentBanStatus.banRecord.reason}</span>
                   </div>
@@ -4923,8 +4923,8 @@ export default function KarebaFeedFinal() {
           </div>
         )}
 
-        {/* PAPAN UNGGAH TEKS KABAR WARGA (MINIMALIS & PRAKTIS ALA SOSIAL MEDIA) */}
-        <section id="quick-text-composer-trigger" className="w-full box-border bg-black px-3 sm:px-3.5 py-3 border-b border-neutral-800">
+        {/* PAPAN UNGGAH TEKS KABAR WARGA (MINIMALIS & PRAKTIS ALA FACEBOOK) */}
+        <section id="quick-text-composer-trigger" className="w-full box-border bg-white px-3 sm:px-3.5 py-3 border-b border-neutral-200">
           <div
             onClick={(e) => {
               if (isScrollInteractionBlocked()) {
@@ -4940,16 +4940,16 @@ export default function KarebaFeedFinal() {
               }
               setIsTextPostModalOpen(true);
             }}
-            className="flex items-center flex-wrap gap-2.5 p-2 bg-neutral-900 hover:bg-neutral-800 rounded-xl border border-neutral-800 cursor-pointer transition active:scale-[0.99] group shadow-2xs"
+            className="flex items-center flex-wrap gap-2.5 px-3 py-2 bg-[#F0F2F5] hover:bg-[#E4E6EB] rounded-full border border-neutral-200 cursor-pointer transition active:scale-[0.99] group"
           >
-            {/* Ikon Pensil Bulat di Sebelah Kiri Persis Seperti Gambar */}
-            <div className="w-8 h-8 rounded-full bg-emerald-950/70 text-emerald-400 border border-emerald-700/60 group-hover:bg-[#00632B] group-hover:text-white flex items-center justify-center shrink-0 transition shadow-2xs">
-              <PenLine className="w-4 h-4 text-emerald-400 group-hover:text-white transition" />
+            {/* Ikon Pensil Bulat di Sebelah Kiri */}
+            <div className="w-8 h-8 rounded-full bg-white text-[#00632B] border border-emerald-200 group-hover:bg-[#00632B] group-hover:text-white flex items-center justify-center shrink-0 transition shadow-2xs">
+              <PenLine className="w-4 h-4 text-[#00632B] group-hover:text-white transition" />
             </div>
 
             {/* Input Trigger / Placeholder Teks */}
             <div className="flex-1 min-w-[140px]">
-              <span className="text-xs sm:text-sm text-neutral-400 font-medium block leading-snug">
+              <span className="text-xs sm:text-sm text-neutral-600 font-medium block leading-snug">
                 Tulis kabar warga hari ini...
               </span>
             </div>
@@ -4960,16 +4960,16 @@ export default function KarebaFeedFinal() {
         <PWAInstallBanner />
 
         {/* HORIZONTAL: KABAR KAMU & KABAR TERSIMPAN (SELALU MUNCUL, TIDAK PERNAH HILANG) */}
-        <section id="my-posts-carousel" className="w-full box-border py-3.5 border-b border-neutral-800 bg-black">
+        <section id="my-posts-carousel" className="w-full box-border py-3.5 border-b border-neutral-200 bg-white mt-2">
           <div className="flex items-center flex-wrap justify-between gap-2 mb-3 px-3 sm:px-4">
             {/* SISI KIRI: KABAR KAMU */}
             <div className="flex items-center gap-2">
               {showSavedSection ? (
                 <div className="flex items-center gap-2">
-                  <h3 className="font-extrabold text-sm text-neutral-100">
+                  <h3 className="font-extrabold text-sm text-neutral-900">
                     Kabar Tersimpan
                   </h3>
-                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800/50">
+                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-[#00632B] border border-emerald-200">
                     {savedItems.length}
                   </span>
                 </div>
@@ -4980,10 +4980,10 @@ export default function KarebaFeedFinal() {
                   className="flex items-center gap-2 text-left cursor-pointer group"
                   aria-label="Lihat Kabar Saya"
                 >
-                  <h3 className="font-extrabold text-sm text-neutral-100">
+                  <h3 className="font-extrabold text-sm text-neutral-900">
                     Kabar Saya
                   </h3>
-                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800/50">
+                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-[#00632B] border border-emerald-200">
                     {posts.length}
                   </span>
                 </button>
@@ -4996,7 +4996,7 @@ export default function KarebaFeedFinal() {
                 id="back-to-my-posts-btn"
                 type="button"
                 onClick={() => setShowSavedSection(false)}
-                className="text-xs font-bold flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-neutral-900 text-neutral-200 hover:bg-neutral-800 border border-neutral-800 transition active:scale-95 cursor-pointer"
+                className="text-xs font-bold flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F0F2F5] text-neutral-800 hover:bg-neutral-200 border border-neutral-300 transition active:scale-95 cursor-pointer"
                 aria-label="Kembali ke Kabar Saya"
               >
                 <span>&larr; Kabar Saya</span>
@@ -5006,13 +5006,13 @@ export default function KarebaFeedFinal() {
                 id="saved-posts-count-badge"
                 type="button"
                 onClick={() => setShowSavedSection(true)}
-                className="text-xs font-bold flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition active:scale-95 cursor-pointer bg-emerald-950/60 text-emerald-400 border border-emerald-800/60 hover:bg-emerald-900/60"
+                className="text-xs font-bold flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition active:scale-95 cursor-pointer bg-emerald-50 text-[#00632B] border border-emerald-200 hover:bg-emerald-100"
                 title="Kabar Tersimpan"
                 aria-label="Simpan"
               >
-                <Bookmark className="w-3.5 h-3.5 fill-emerald-400 text-emerald-400" />
+                <Bookmark className="w-3.5 h-3.5 fill-[#00632B] text-[#00632B]" />
                 <span>Simpan</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-emerald-900/70 text-emerald-300">
+                <span className="text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-white text-[#00632B] border border-emerald-200">
                   {savedItems.length}
                 </span>
               </button>
@@ -5023,16 +5023,16 @@ export default function KarebaFeedFinal() {
           {showSavedSection ? (
             savedItems.length === 0 ? (
               <div className="px-3">
-                <div className="p-4 rounded-xl bg-emerald-950/30 border border-dashed border-emerald-700/40 text-center animate-fade-in">
-                  <Bookmark className="w-5 h-5 text-emerald-400 mx-auto mb-1.5" />
-                  <p className="text-xs text-neutral-100 font-bold">Belum ada kabar yang tersimpan</p>
-                  <p className="text-[11px] text-neutral-400 mt-0.5 mb-2.5">
+                <div className="p-4 rounded-xl bg-emerald-50/70 border border-dashed border-emerald-300 text-center animate-fade-in">
+                  <Bookmark className="w-5 h-5 text-[#00632B] mx-auto mb-1.5" />
+                  <p className="text-xs text-neutral-900 font-bold">Belum ada kabar yang tersimpan</p>
+                  <p className="text-[11px] text-neutral-600 mt-0.5 mb-2.5">
                     Tandai kabar dengan ikon simpan di berita untuk melihatnya di sini.
                   </p>
                   <button
                     type="button"
                     onClick={() => setShowSavedSection(false)}
-                    className="inline-flex items-center gap-1 text-xs text-emerald-400 font-bold hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs text-[#00632B] font-bold hover:underline cursor-pointer"
                   >
                     <span>Kembali ke Kabar Saya</span>
                     <span>&rarr;</span>
@@ -5061,12 +5061,12 @@ export default function KarebaFeedFinal() {
                         handleOpenCardInFeed(p);
                       }}
                       onContextMenu={(e) => e.preventDefault()}
-                      className="relative w-[clamp(92px,25vw,112px)] h-[162px] bg-neutral-900 hover:bg-neutral-800 rounded-none p-1.5 cursor-pointer transition-all duration-150 border border-emerald-800/60 shadow-2xs shrink-0 select-none active:scale-[0.98] flex flex-col justify-between box-border"
+                      className="relative w-[clamp(92px,25vw,112px)] h-[162px] bg-white hover:bg-neutral-50 rounded-none p-1.5 cursor-pointer transition-all duration-150 border border-emerald-300 shadow-2xs shrink-0 select-none active:scale-[0.98] flex flex-col justify-between box-border"
                       style={{ WebkitTouchCallout: "none", touchAction: "pan-x pan-y" }}
                     >
-                      <div className="relative overflow-hidden rounded-none bg-neutral-950 h-[116px] w-full flex items-center justify-center select-none">
+                      <div className="relative overflow-hidden rounded-none bg-neutral-100 h-[116px] w-full flex items-center justify-center select-none">
                         {isVid && (p.thumbnail || p.img) ? (
-                          <div className="relative h-[116px] w-full bg-neutral-950 flex items-center justify-center overflow-hidden rounded-none">
+                          <div className="relative h-[116px] w-full bg-neutral-900 flex items-center justify-center overflow-hidden rounded-none">
                             <img
                               src={p.thumbnail || p.img}
                               alt={p.title}
@@ -5094,9 +5094,9 @@ export default function KarebaFeedFinal() {
                             }}
                           />
                         ) : (
-                          <div className="w-full h-full p-2 bg-gradient-to-br from-emerald-950/60 to-neutral-900 flex flex-col items-center justify-center text-center rounded-none">
-                            <PenLine className="w-5 h-5 text-emerald-400 mb-1" />
-                            <span className="text-[10px] font-bold text-neutral-200 line-clamp-3 leading-tight">
+                          <div className="w-full h-full p-2 bg-gradient-to-br from-emerald-50 to-neutral-100 flex flex-col items-center justify-center text-center rounded-none">
+                            <PenLine className="w-5 h-5 text-[#00632B] mb-1" />
+                            <span className="text-[10px] font-bold text-neutral-800 line-clamp-3 leading-tight">
                               {p.caption || p.title}
                             </span>
                           </div>
@@ -5116,8 +5116,8 @@ export default function KarebaFeedFinal() {
                         </span>
                       </div>
                       <div className="w-full pt-1">
-                        <p className="text-[11.5px] font-bold text-neutral-100 truncate leading-tight tracking-[-0.01em]">{p.title}</p>
-                        <p className="text-[9.5px] text-neutral-400 truncate leading-tight mt-0.5">{p.loc}</p>
+                        <p className="text-[11.5px] font-bold text-neutral-900 truncate leading-tight tracking-[-0.01em]">{p.title}</p>
+                        <p className="text-[9.5px] text-neutral-500 truncate leading-tight mt-0.5">{p.loc}</p>
                       </div>
                     </div>
                   );
@@ -5210,12 +5210,12 @@ export default function KarebaFeedFinal() {
               {posts.length === 0 ? (
                 <div
                   data-card-item="true"
-                  className="relative w-[clamp(100px,28vw,120px)] h-[162px] bg-neutral-950 rounded-none p-2 border border-dashed border-neutral-700 shadow-2xs shrink-0 select-none flex flex-col items-center justify-center text-center cursor-default pointer-events-none box-border"
+                  className="relative w-[clamp(100px,28vw,120px)] h-[162px] bg-[#F0F2F5] rounded-none p-2 border border-dashed border-neutral-300 shadow-2xs shrink-0 select-none flex flex-col items-center justify-center text-center cursor-default pointer-events-none box-border"
                 >
-                  <p className="text-[11px] font-bold text-neutral-200 leading-tight">
+                  <p className="text-[11px] font-bold text-neutral-800 leading-tight">
                     Kabar Saya Masih Kosong
                   </p>
-                  <p className="text-[9.5px] text-neutral-400 mt-1 leading-snug">
+                  <p className="text-[9.5px] text-neutral-500 mt-1 leading-snug">
                     Klik Ebbu kareba untuk bagikan momen
                   </p>
                 </div>
@@ -5240,10 +5240,10 @@ export default function KarebaFeedFinal() {
                         handleOpenCardInFeed(p);
                       }}
                       onContextMenu={(e) => e.preventDefault()}
-                      className="relative w-[clamp(92px,25vw,112px)] h-[162px] bg-neutral-950 hover:bg-neutral-900 rounded-none p-1.5 cursor-pointer transition-all duration-150 border border-neutral-800 shadow-2xs shrink-0 select-none group active:scale-[0.98] flex flex-col justify-between box-border"
+                      className="relative w-[clamp(92px,25vw,112px)] h-[162px] bg-white hover:bg-neutral-50 rounded-none p-1.5 cursor-pointer transition-all duration-150 border border-neutral-200 shadow-2xs shrink-0 select-none group active:scale-[0.98] flex flex-col justify-between box-border"
                       style={{ WebkitTouchCallout: "none", touchAction: "pan-x pan-y" }}
                     >
-                      <div className="relative overflow-hidden rounded-none bg-neutral-900 h-[116px] w-full flex items-center justify-center select-none">
+                      <div className="relative overflow-hidden rounded-none bg-neutral-100 h-[116px] w-full flex items-center justify-center select-none">
                         {isVid && (p.thumbnail || p.img) ? (
                           <div className="relative h-[116px] w-full bg-neutral-900 flex items-center justify-center overflow-hidden rounded-none">
                             <img
@@ -5277,9 +5277,9 @@ export default function KarebaFeedFinal() {
                             }}
                           />
                         ) : (
-                          <div className="w-full h-full p-2 bg-gradient-to-br from-amber-950/50 to-emerald-950/50 flex flex-col items-center justify-center text-center rounded-none">
-                            <PenLine className="w-5 h-5 text-emerald-400 mb-1" />
-                            <span className="text-[10px] font-bold text-neutral-200 line-clamp-3 leading-tight">
+                          <div className="w-full h-full p-2 bg-gradient-to-br from-amber-50 to-emerald-50 flex flex-col items-center justify-center text-center rounded-none">
+                            <PenLine className="w-5 h-5 text-[#00632B] mb-1" />
+                            <span className="text-[10px] font-bold text-neutral-800 line-clamp-3 leading-tight">
                               {p.caption || p.title}
                             </span>
                           </div>
@@ -5310,8 +5310,8 @@ export default function KarebaFeedFinal() {
                         </span>
                       </div>
                       <div className="w-full pt-1">
-                        <p className="text-[11.5px] font-bold text-neutral-100 truncate leading-tight tracking-[-0.01em]">{p.title}</p>
-                        <p className="text-[9.5px] text-neutral-400 truncate leading-tight mt-0.5">{p.loc}</p>
+                        <p className="text-[11.5px] font-bold text-neutral-900 truncate leading-tight tracking-[-0.01em]">{p.title}</p>
+                        <p className="text-[9.5px] text-neutral-500 truncate leading-tight mt-0.5">{p.loc}</p>
                       </div>
                     </div>
                   );
@@ -5321,17 +5321,17 @@ export default function KarebaFeedFinal() {
           )}
         </section>
 
-        {/* PEMBATAS SECTION RAPAT & GARIS PEMBATAS GELAP */}
-        <div className="w-full h-[2px] bg-neutral-800" aria-hidden="true" />
+        {/* PEMBATAS SECTION ALA FACEBOOK (#F0F2F5) */}
+        <div className="w-full h-2 bg-[#F0F2F5]" aria-hidden="true" />
 
         {/* FORM KABAR MEDIA - MUNCUL SAAT FOTO/VIDEO DIPILIH */}
         {selectedImage && (
           <>
-            <section id="media-post-composer-card" className="w-full box-border bg-black p-3.5 sm:p-4 space-y-3">
+            <section id="media-post-composer-card" className="w-full box-border bg-white p-3.5 sm:p-4 space-y-3 border-b border-neutral-200">
               {/* Pratinjau Foto (1-5 Foto) / Video Bersih & Sederhana */}
               {selectedMediaType === "video" ? (
-                <div id="composer-thumbnail-card" className="flex items-center flex-wrap gap-3 bg-neutral-950 p-2.5 rounded-xl border border-neutral-800">
-                  <div className="relative w-20 h-20 rounded-lg bg-neutral-900 overflow-hidden shrink-0 border border-neutral-800 shadow-2xs select-none">
+                <div id="composer-thumbnail-card" className="flex items-center flex-wrap gap-3 bg-[#F0F2F5] p-2.5 rounded-xl border border-neutral-200">
+                  <div className="relative w-20 h-20 rounded-lg bg-neutral-200 overflow-hidden shrink-0 border border-neutral-300 shadow-2xs select-none">
                     {selectedThumbnail ? (
                       <img
                         src={selectedThumbnail}
@@ -5340,7 +5340,7 @@ export default function KarebaFeedFinal() {
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <Video className="w-6 h-6 text-neutral-400" />
+                        <Video className="w-6 h-6 text-neutral-500" />
                       </div>
                     )}
                     <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] px-1.5 py-0.5 rounded flex items-center gap-1 font-mono shadow-xs backdrop-blur-xs">
@@ -5350,18 +5350,18 @@ export default function KarebaFeedFinal() {
                   </div>
 
                   <div className="flex-1 min-w-[140px] space-y-1">
-                    <p className="text-xs font-semibold text-neutral-100 leading-snug">
+                    <p className="text-xs font-semibold text-neutral-900 leading-snug">
                       {`Video siap dibagikan ${selectedVideoDuration ? `(${formatDuration(selectedVideoDuration)} / maks 00:30)` : "(Maks 30 dtk)"}`}
                     </p>
                     <div className="flex items-center flex-wrap gap-x-3 gap-y-1 pt-1">
                       <button
                         type="button"
                         onClick={openVideoPicker}
-                        className="text-xs text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer"
+                        className="text-xs text-[#00632B] hover:text-[#004f22] font-semibold cursor-pointer"
                       >
                         Ganti Video
                       </button>
-                      <span className="text-neutral-600">•</span>
+                      <span className="text-neutral-400">•</span>
                       <button
                         id="delete-selected-image-btn"
                         type="button"
@@ -5372,7 +5372,7 @@ export default function KarebaFeedFinal() {
                           setSelectedVideoDuration(null);
                           setDescription("");
                         }}
-                        className="text-xs text-rose-400 hover:text-rose-300 font-semibold cursor-pointer"
+                        className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer"
                       >
                         Hapus
                       </button>
@@ -5380,20 +5380,20 @@ export default function KarebaFeedFinal() {
                   </div>
                 </div>
               ) : (
-                <div id="composer-thumbnail-card" className="bg-neutral-950 p-2.5 rounded-xl border border-neutral-800 space-y-2.5">
+                <div id="composer-thumbnail-card" className="bg-[#F0F2F5] p-2.5 rounded-xl border border-neutral-200 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-neutral-100">
+                    <p className="text-xs font-semibold text-neutral-900">
                       {selectedImages.length} / {MAX_PHOTOS_PER_POST} Foto siap dibagikan
                     </p>
                     <div className="flex items-center gap-2.5">
                       <button
                         type="button"
                         onClick={handleGalleryClick}
-                        className="text-xs text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer"
+                        className="text-xs text-[#00632B] hover:text-[#004f22] font-semibold cursor-pointer"
                       >
                         Ganti Semua
                       </button>
-                      <span className="text-neutral-600">•</span>
+                      <span className="text-neutral-400">•</span>
                       <button
                         id="delete-selected-image-btn"
                         type="button"
@@ -5404,7 +5404,7 @@ export default function KarebaFeedFinal() {
                           setSelectedVideoDuration(null);
                           setDescription("");
                         }}
-                        className="text-xs text-rose-400 hover:text-rose-300 font-semibold cursor-pointer"
+                        className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer"
                       >
                         Hapus Semua
                       </button>
@@ -5415,7 +5415,7 @@ export default function KarebaFeedFinal() {
                     {selectedImages.map((imgUrl, idx) => (
                       <div
                         key={`selected-photo-${idx}`}
-                        className="relative w-20 h-20 rounded-lg bg-neutral-900 overflow-hidden shrink-0 border border-neutral-800 shadow-2xs select-none"
+                        className="relative w-20 h-20 rounded-lg bg-neutral-200 overflow-hidden shrink-0 border border-neutral-300 shadow-2xs select-none"
                       >
                         <img
                           src={imgUrl}
@@ -5439,7 +5439,7 @@ export default function KarebaFeedFinal() {
                       <button
                         type="button"
                         onClick={() => addMorePhotosInputRef.current?.click()}
-                        className="w-20 h-20 rounded-lg border border-dashed border-neutral-700 hover:border-emerald-500 bg-neutral-900/70 hover:bg-neutral-900 text-neutral-400 hover:text-emerald-400 flex flex-col items-center justify-center gap-1 shrink-0 transition cursor-pointer"
+                        className="w-20 h-20 rounded-lg border border-dashed border-neutral-300 hover:border-[#00632B] bg-white hover:bg-emerald-50 text-neutral-500 hover:text-[#00632B] flex flex-col items-center justify-center gap-1 shrink-0 transition cursor-pointer"
                         aria-label="Tambah foto lagi"
                       >
                         <Plus className="w-5 h-5" />
@@ -5451,34 +5451,34 @@ export default function KarebaFeedFinal() {
               )}
 
               {/* Peringatan Pedoman Komunitas Bebas Asusila & Santun (100% Gratis) */}
-              <div className="bg-emerald-950/40 border border-emerald-800/50 rounded-xl p-2.5 text-xs text-emerald-200 flex items-start gap-2 select-none">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-xs text-neutral-700 flex items-start gap-2 select-none">
+                <ShieldCheck className="w-4 h-4 text-[#00632B] shrink-0 mt-0.5" />
                 <div className="text-[11px] leading-relaxed min-w-0 flex-1">
-                  <span className="font-bold text-white">Pedoman Konten Santun Kareba&apos;Ta:</span> Dilarang keras mempublikasikan pornografi, busana seksi/terbuka berlebihan, goyangan erotis, pose julur lidah sensual, serta kata jorok atau makian.
+                  <span className="font-bold text-[#00632B]">Pedoman Konten Santun Kareba&apos;Ta:</span> Dilarang keras mempublikasikan pornografi, busana seksi/terbuka berlebihan, goyangan erotis, pose julur lidah sensual, serta kata jorok atau makian.
                 </div>
               </div>
 
               {/* KETIK DESKRIPSI KABAR (BATAS 3000 HURUF) */}
               <div className={`rounded-xl p-3 border transition space-y-1.5 ${
                 moderationWarning
-                  ? "border-red-500/70 bg-red-950/40"
-                  : "bg-neutral-900 border-neutral-800 focus-within:border-emerald-500 focus-within:bg-neutral-950"
+                  ? "border-red-300 bg-red-50"
+                  : "bg-[#F0F2F5] border-neutral-200 focus-within:border-[#00632B] focus-within:bg-white"
               }`}>
                 <div className="flex items-center flex-wrap justify-between gap-1.5">
-                  <label htmlFor="post-description-input" className="text-xs font-bold text-neutral-200 flex items-center gap-1.5">
-                    <PenLine className="w-3.5 h-3.5 text-emerald-400" /> Deskripsi Kabar:
+                  <label htmlFor="post-description-input" className="text-xs font-bold text-neutral-800 flex items-center gap-1.5">
+                    <PenLine className="w-3.5 h-3.5 text-[#00632B]" /> Deskripsi Kabar:
                   </label>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => handlePasteIntoComposer("media")}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-emerald-400 text-[10.5px] font-bold transition cursor-pointer active:scale-95"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-neutral-100 border border-neutral-200 text-[#00632B] text-[10.5px] font-bold transition cursor-pointer active:scale-95"
                       title="Tempel teks yang sudah disalin"
                     >
                       <ClipboardPaste className="w-3 h-3" />
                       <span>Tempel</span>
                     </button>
-                    <span className={`text-[11px] font-semibold ${description.trim().length >= 99 ? "text-emerald-400" : "text-amber-400"}`}>
+                    <span className={`text-[11px] font-semibold ${description.trim().length >= 99 ? "text-[#00632B]" : "text-amber-600"}`}>
                       {description.trim().length}/3000 {description.trim().length < 99 ? `(kurang ${99 - description.trim().length})` : "✓ Lolos (≥99 huruf)"}
                     </span>
                   </div>
@@ -5490,29 +5490,29 @@ export default function KarebaFeedFinal() {
                   rows={3}
                   onChange={(e) => setDescription(e.target.value.slice(0, 3000))}
                   placeholder="Ketik deskripsi kabar minimal 99 huruf (maks. 3000 huruf) agar dapat dibagikan..."
-                  className="bg-transparent w-full min-w-0 outline-none text-base sm:text-sm text-neutral-100 placeholder-neutral-500 resize-none"
+                  className="bg-transparent w-full min-w-0 outline-none text-base sm:text-sm text-neutral-900 placeholder-neutral-500 resize-none"
                   autoFocus
                 />
 
                 {/* Indikator Peringatan Kata Terlarang / Jorok */}
                 {moderationWarning && (
-                  <div className="mt-2 p-2.5 rounded-lg bg-red-950/80 border border-red-700/60 text-red-200 text-xs flex items-start gap-2 animate-fade-in">
-                    <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                  <div className="mt-2 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs flex items-start gap-2 animate-fade-in">
+                    <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                     <div className="space-y-0.5 min-w-0 flex-1">
                       <p className="font-bold text-[11px]">Terdeteksi kata dilarang: &ldquo;{moderationWarning.flaggedWord}&rdquo;</p>
-                      <p className="text-[10px] text-red-300 leading-tight">{moderationWarning.reason}</p>
+                      <p className="text-[10px] text-red-700 leading-tight">{moderationWarning.reason}</p>
                     </div>
                   </div>
                 )}
               </div>
 
               {/* KETIK LOKASI MANUAL (BATAS 30 HURUF) */}
-              <div className="bg-neutral-900 rounded-xl p-3 border border-neutral-800 focus-within:border-emerald-500 focus-within:bg-neutral-950 transition space-y-2">
+              <div className="bg-[#F0F2F5] rounded-xl p-3 border border-neutral-200 focus-within:border-[#00632B] focus-within:bg-white transition space-y-2">
                 <div className="flex items-center flex-wrap justify-between gap-1.5">
-                  <label htmlFor="post-location-input" className="text-xs font-bold text-neutral-200 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-yellow-500" /> Ketik Lokasi Manual:
+                  <label htmlFor="post-location-input" className="text-xs font-bold text-neutral-800 flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-amber-500" /> Ketik Lokasi Manual:
                   </label>
-                  <span className={`text-[11px] font-medium ${selectedLocation.length >= 30 ? "text-rose-400 font-bold" : "text-neutral-400"}`}>
+                  <span className={`text-[11px] font-medium ${selectedLocation.length >= 30 ? "text-rose-600 font-bold" : "text-neutral-500"}`}>
                     {selectedLocation.length}/30
                   </span>
                 </div>
@@ -5523,7 +5523,7 @@ export default function KarebaFeedFinal() {
                   value={selectedLocation}
                   onChange={(e) => setSelectedLocation(e.target.value.slice(0, 30))}
                   placeholder="Ketik lokasi (contoh: Danau Tempe, Sengkang)..."
-                  className="bg-transparent w-full min-w-0 outline-none text-base sm:text-sm text-neutral-100 placeholder-neutral-500"
+                  className="bg-transparent w-full min-w-0 outline-none text-base sm:text-sm text-neutral-900 placeholder-neutral-500"
                 />
               </div>
 
@@ -5542,21 +5542,21 @@ export default function KarebaFeedFinal() {
 
               {/* Indikator Proses Loading Upload di Bawah Papan Tombol */}
               {uploadingCount > 0 && (
-                <div className="w-full mt-2.5 p-3 rounded-xl bg-emerald-950/50 border border-emerald-800/60 flex items-center flex-wrap justify-between gap-2 text-xs text-emerald-200 shadow-xs animate-fade-in">
+                <div className="w-full mt-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center flex-wrap justify-between gap-2 text-xs text-emerald-900 shadow-xs animate-fade-in">
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <div className="w-4 h-4 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin shrink-0" />
+                    <div className="w-4 h-4 border-2 border-[#00632B] border-t-transparent rounded-full animate-spin shrink-0" />
                     <div className="flex flex-col min-w-0 leading-tight">
-                      <span className="font-bold text-neutral-100 text-xs">
+                      <span className="font-bold text-neutral-900 text-xs">
                         {uploadingCount > 1
                           ? `Sedang mengunggah ${uploadingCount} berita...`
                           : "Sedang mengunggah berita..."}
                       </span>
-                      <span className="text-[11px] text-neutral-400 mt-0.5">
+                      <span className="text-[11px] text-neutral-600 mt-0.5">
                         Formulir kosong & siap dipakai untuk posting lagi.
                       </span>
                     </div>
                   </div>
-                  <span className="text-[10px] font-semibold text-emerald-300 bg-neutral-900 px-2 py-0.5 rounded-full border border-emerald-700/60 shadow-2xs shrink-0">
+                  <span className="text-[10px] font-semibold text-[#00632B] bg-white px-2 py-0.5 rounded-full border border-emerald-200 shadow-2xs shrink-0">
                     Latar Belakang
                   </span>
                 </div>
@@ -5565,15 +5565,15 @@ export default function KarebaFeedFinal() {
           </>
         )}
 
-        {/* PEMBATAS SECTION RAPAT & GARIS PEMBATAS GELAP */}
-        <div className="w-full h-[2px] bg-neutral-800" aria-hidden="true" />
+        {/* PEMBATAS SECTION ALA FACEBOOK (#F0F2F5) */}
+        <div className="w-full h-2 bg-[#F0F2F5]" aria-hidden="true" />
 
-        {/* FEED VERTIKAL WARGA - SEMUA KARTU RAPAT & DIBERI GARIS PEMBATAS ABU-ABU TERANG */}
-        <section id="feed-vertical-container" className="w-full box-border bg-black">
-          <div className="w-full px-3.5 sm:px-4 pt-3.5 pb-2.5 bg-black border-b border-neutral-800">
+        {/* FEED VERTIKAL WARGA - KARTU PUTIH BERSIH ALA FACEBOOK */}
+        <section id="feed-vertical-container" className="w-full box-border bg-[#F0F2F5]">
+          <div className="w-full px-3.5 sm:px-4 pt-3.5 pb-2.5 bg-white border-b border-neutral-200">
             <div className="flex items-center flex-wrap justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <h2 className="font-bold text-sm tracking-tight text-neutral-100">
+                <h2 className="font-bold text-sm tracking-tight text-neutral-900">
                   Kabar Warga
                 </h2>
               </div>
@@ -5611,44 +5611,44 @@ export default function KarebaFeedFinal() {
                       setIsHelpOpen(true);
                     }
                   }}
-                  className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-amber-300 bg-amber-950/70 hover:bg-amber-900/70 active:bg-amber-900 rounded-lg border border-amber-700/60 shadow-2xs transition-all active:scale-95 cursor-pointer shrink-0"
+                  className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 rounded-lg border border-amber-200 shadow-2xs transition-all active:scale-95 cursor-pointer shrink-0"
                   aria-label="Layanan Pasang Iklan Sponsor & Promosi UMKM"
                 >
-                  <Megaphone className="w-3 h-3 text-amber-400" />
+                  <Megaphone className="w-3 h-3 text-amber-600" />
                   <span>Pasang Iklan</span>
                 </button>
             </div>
           </div>
 
-          <div className="w-full bg-black">
+          <div className="w-full bg-[#F0F2F5]">
             {displayFeed.length === 0 ? (
               isInitialFeedLoading ? (
-                <div className="divide-y-2 divide-neutral-800">
+                <div className="divide-y-4 divide-[#F0F2F5] bg-white">
                   {[0, 1].map((idx) => (
                     <div key={idx} className="p-4 space-y-3 animate-pulse">
                       <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-full bg-neutral-800 shrink-0" />
+                        <div className="w-11 h-11 rounded-full bg-neutral-200 shrink-0" />
                         <div className="flex-1 space-y-1.5">
-                          <div className="h-3.5 w-32 bg-neutral-800 rounded" />
-                          <div className="h-2.5 w-24 bg-neutral-900 rounded" />
+                          <div className="h-3.5 w-32 bg-neutral-200 rounded" />
+                          <div className="h-2.5 w-24 bg-neutral-100 rounded" />
                         </div>
                       </div>
-                      <div className="w-full h-48 rounded-2xl bg-neutral-900" />
+                      <div className="w-full h-48 rounded-2xl bg-neutral-100" />
                       <div className="space-y-1.5">
-                        <div className="h-4 w-5/6 bg-neutral-800 rounded" />
-                        <div className="h-4 w-2/3 bg-neutral-900 rounded" />
+                        <div className="h-4 w-5/6 bg-neutral-200 rounded" />
+                        <div className="h-4 w-2/3 bg-neutral-100 rounded" />
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="py-5 sm:py-6 px-4 text-center flex flex-col items-center justify-center space-y-2.5 animate-fade-in">
-                  <div className="w-14 h-14 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-neutral-400 shadow-2xs">
-                    <Newspaper className="w-7 h-7 stroke-[1.75] text-neutral-400" />
+                <div className="py-5 sm:py-6 px-4 text-center flex flex-col items-center justify-center space-y-2.5 animate-fade-in bg-white">
+                  <div className="w-14 h-14 rounded-full bg-[#F0F2F5] border border-neutral-200 flex items-center justify-center text-neutral-500 shadow-2xs">
+                    <Newspaper className="w-7 h-7 stroke-[1.75] text-neutral-500" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-sm sm:text-base font-bold text-neutral-100">Belum Ada Kabar Warga</h3>
-                    <p className="text-xs text-neutral-400 max-w-xs leading-normal">
+                    <h3 className="text-sm sm:text-base font-bold text-neutral-900">Belum Ada Kabar Warga</h3>
+                    <p className="text-xs text-neutral-600 max-w-xs leading-normal">
                       Aplikasi siap digunakan. Belum ada postingan warga yang diterbitkan. Jadilah yang pertama membagikan kabar!
                     </p>
                   </div>
@@ -5660,16 +5660,16 @@ export default function KarebaFeedFinal() {
                 {index > 0 && (
                   <div
                     id={`post-divider-${index}`}
-                    className="w-full h-[2px] bg-neutral-800"
+                    className="w-full h-2 bg-[#F0F2F5]"
                     aria-hidden="true"
                   />
                 )}
                 <article
                   id={`feed-post-${f.id}`}
                   data-post-id={f.id}
-                  className={`w-full bg-black space-y-3 pt-3.5 pb-4 ${
+                  className={`w-full bg-white space-y-3 pt-3.5 pb-4 border-b border-neutral-200/70 ${
                     highlightedPostId === f.id
-                      ? "ring-2 ring-emerald-500 bg-emerald-950/20 shadow-md rounded-2xl"
+                      ? "ring-2 ring-[#00632B] bg-emerald-50/30 shadow-md rounded-2xl"
                       : ""
                   }`}
                 >
@@ -5709,7 +5709,7 @@ export default function KarebaFeedFinal() {
                 <div className="px-3.5 sm:px-4 flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                     {/* Ikon Profil Penulis Kabar: Selalu Huruf Pertama Nama Pengguna */}
-                    <div className="w-[clamp(42px,11.5vw,52px)] h-[clamp(42px,11.5vw,52px)] rounded-full bg-gradient-to-tr from-[#00632B] to-[#0A8742] ring-2 ring-emerald-500/35 ring-offset-1 ring-offset-black flex items-center justify-center text-[clamp(17px,4.8vw,22px)] font-bold text-white shadow-xs shrink-0 select-none">
+                    <div className="w-[clamp(42px,11.5vw,52px)] h-[clamp(42px,11.5vw,52px)] rounded-full bg-gradient-to-tr from-[#00632B] to-[#0A8742] ring-2 ring-emerald-500/35 ring-offset-1 ring-offset-white flex items-center justify-center text-[clamp(17px,4.8vw,22px)] font-bold text-white shadow-xs shrink-0 select-none">
                       {(f.user.replace(/^@/, "").trim()[0] || f.init || "W").toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -5722,23 +5722,23 @@ export default function KarebaFeedFinal() {
                             setSearchQuery(`@${targetUser.replace(/^@/, "")}`);
                             setIsSearchOpen(true);
                           }}
-                          className="text-[clamp(14.5px,4.2vw,17.5px)] font-bold text-neutral-100 tracking-[-0.01em] truncate max-w-full hover:text-emerald-400 transition-colors cursor-pointer text-left"
+                          className="text-[clamp(14.5px,4.2vw,17.5px)] font-bold text-neutral-900 tracking-[-0.01em] truncate max-w-full hover:text-[#00632B] transition-colors cursor-pointer text-left"
                           aria-label={`Lihat hanya postingan @${f.user}`}
                         >
                           {f.user.startsWith("@") ? f.user : `@${f.user}`}
                         </button>
-                        <span className="text-neutral-600 text-[10px] shrink-0 select-none">·</span>
-                        <span className="text-[clamp(11.5px,3vw,13px)] text-neutral-400 font-normal shrink-0 whitespace-nowrap">
+                        <span className="text-neutral-400 text-[10px] shrink-0 select-none">·</span>
+                        <span className="text-[clamp(11.5px,3vw,13px)] text-neutral-500 font-normal shrink-0 whitespace-nowrap">
                           {f.time}
                         </span>
                         {f.isEdited && (
-                          <span className="text-[10px] text-neutral-400 italic shrink-0" title="Kabar ini telah diedit">
+                          <span className="text-[10px] text-neutral-500 italic shrink-0" title="Kabar ini telah diedit">
                             • (diedit)
                           </span>
                         )}
                       </div>
                       {f.location && (
-                        <div className="flex items-center gap-1 text-[clamp(11.5px,3vw,13px)] text-neutral-400 mt-0.5 min-w-0">
+                        <div className="flex items-center gap-1 text-[clamp(11.5px,3vw,13px)] text-neutral-600 mt-0.5 min-w-0">
                           <button
                             type="button"
                             onClick={() => {
@@ -5746,10 +5746,10 @@ export default function KarebaFeedFinal() {
                               setSearchQuery(f.location!);
                               setIsSearchOpen(true);
                             }}
-                            className="flex items-center gap-1 text-neutral-400 hover:text-emerald-400 font-normal truncate max-w-full transition cursor-pointer text-left min-w-0"
+                            className="flex items-center gap-1 text-neutral-600 hover:text-[#00632B] font-normal truncate max-w-full transition cursor-pointer text-left min-w-0"
                             aria-label={`Lihat semua postingan di ${f.location}`}
                           >
-                            <MapPin className="w-[clamp(12px,3.2vw,13.5px)] h-[clamp(12px,3.2vw,13.5px)] text-yellow-500 shrink-0 inline" />
+                            <MapPin className="w-[clamp(12px,3.2vw,13.5px)] h-[clamp(12px,3.2vw,13.5px)] text-amber-500 shrink-0 inline" />
                             <span className="truncate">{f.location}</span>
                           </button>
                         </div>
@@ -5763,10 +5763,10 @@ export default function KarebaFeedFinal() {
                       id={`post-menu-btn-${f.id}`}
                       type="button"
                       onClick={() => setActiveMenuPostId((prev) => (prev === f.id ? null : f.id))}
-                      className="w-[clamp(36px,9.5vw,40px)] h-[clamp(36px,9.5vw,40px)] flex items-center justify-center text-neutral-400 hover:text-neutral-100 hover:bg-neutral-800 rounded-full transition cursor-pointer"
+                      className="w-[clamp(36px,9.5vw,40px)] h-[clamp(36px,9.5vw,40px)] flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-[#F0F2F5] rounded-full transition cursor-pointer"
                       aria-label="Opsi postingan"
                     >
-                      <MoreHorizontal className="w-[clamp(19px,5vw,22px)] h-[clamp(19px,5vw,22px)] text-neutral-400" />
+                      <MoreHorizontal className="w-[clamp(19px,5vw,22px)] h-[clamp(19px,5vw,22px)] text-neutral-600" />
                     </button>
 
                     {/* Menu Dropdown Opsi Postingan (Simpan, Laporkan, Hapus, Edit, Salin) */}
@@ -5780,7 +5780,7 @@ export default function KarebaFeedFinal() {
                         />
 
                         <div
-                          className="absolute right-0 top-9 z-40 w-52 max-w-[calc(100vw-2rem)] bg-neutral-900 rounded-2xl shadow-xl border border-neutral-700 py-1.5 animate-in fade-in zoom-in-95 duration-100 overflow-hidden"
+                          className="absolute right-0 top-9 z-40 w-52 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-neutral-200 py-1.5 animate-in fade-in zoom-in-95 duration-100 overflow-hidden"
                         >
                           {/* 1. Opsi Simpan Kabar */}
                           <button
@@ -5790,20 +5790,20 @@ export default function KarebaFeedFinal() {
                               handleToggleSave(f.id);
                               setActiveMenuPostId(null);
                             }}
-                            className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-neutral-800 transition cursor-pointer group"
+                            className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-[#F0F2F5] transition cursor-pointer group"
                           >
                             <Bookmark
                               className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
                                 savedPostIds.includes(f.id)
-                                  ? "fill-emerald-400 text-emerald-400"
-                                  : "text-neutral-300"
+                                  ? "fill-[#00632B] text-[#00632B]"
+                                  : "text-neutral-600"
                               }`}
                             />
                             <div className="min-w-0 flex-1">
-                              <p className={`text-xs font-bold leading-tight ${savedPostIds.includes(f.id) ? "text-emerald-400" : "text-neutral-100"}`}>
+                              <p className={`text-xs font-bold leading-tight ${savedPostIds.includes(f.id) ? "text-[#00632B]" : "text-neutral-900"}`}>
                                 {savedPostIds.includes(f.id) ? "Batal Simpan" : "Simpan Kabar"}
                               </p>
-                              <p className="text-[10px] text-neutral-400 leading-tight mt-0.5">
+                              <p className="text-[10px] text-neutral-500 leading-tight mt-0.5">
                                 {savedPostIds.includes(f.id) ? "Keluarkan dari koleksi simpanan" : "Simpan untuk dibaca nanti"}
                               </p>
                             </div>
@@ -5819,14 +5819,14 @@ export default function KarebaFeedFinal() {
                                   handleStartEditPost(f);
                                   setActiveMenuPostId(null);
                                 }}
-                                className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-neutral-800 transition cursor-pointer group text-emerald-400"
+                                className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-emerald-50 transition cursor-pointer group text-[#00632B]"
                               >
-                                <Edit3 className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110 text-emerald-400" />
+                                <Edit3 className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110 text-[#00632B]" />
                                 <div className="min-w-0 flex-1">
-                                  <p className="text-xs font-bold leading-tight text-emerald-400">
+                                  <p className="text-xs font-bold leading-tight text-[#00632B]">
                                     Edit Kabar
                                   </p>
-                                  <p className="text-[10px] text-neutral-400 leading-tight mt-0.5">
+                                  <p className="text-[10px] text-neutral-500 leading-tight mt-0.5">
                                     Ubah teks, foto/video, atau lokasi
                                   </p>
                                 </div>
@@ -5839,14 +5839,14 @@ export default function KarebaFeedFinal() {
                                   setPostToDelete({ id: f.id, title: f.text, img: f.img });
                                   setActiveMenuPostId(null);
                                 }}
-                                className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-rose-950/50 transition cursor-pointer group text-rose-400"
+                                className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-rose-50 transition cursor-pointer group text-rose-600"
                               >
-                                <Trash2 className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110 text-rose-400" />
+                                <Trash2 className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110 text-rose-600" />
                                 <div className="min-w-0 flex-1">
-                                  <p className="text-xs font-bold leading-tight text-rose-400">
+                                  <p className="text-xs font-bold leading-tight text-rose-600">
                                     Hapus Kabar
                                   </p>
-                                  <p className="text-[10px] text-rose-300/80 leading-tight mt-0.5">
+                                  <p className="text-[10px] text-rose-500 leading-tight mt-0.5">
                                     Hapus postingan Anda
                                   </p>
                                 </div>
@@ -5860,21 +5860,21 @@ export default function KarebaFeedFinal() {
                                 handleReportPost(f.id, f.user, f.text);
                                 setActiveMenuPostId(null);
                               }}
-                              className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-rose-950/50 transition cursor-pointer group text-rose-400"
+                              className="w-full px-3.5 py-2.5 text-left flex items-center gap-2.5 hover:bg-rose-50 transition cursor-pointer group text-rose-600"
                             >
-                              <Flag className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110 text-rose-400" />
+                              <Flag className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110 text-rose-600" />
                               <div className="min-w-0 flex-1">
-                                <p className="text-xs font-bold leading-tight text-rose-400">
+                                <p className="text-xs font-bold leading-tight text-rose-600">
                                   Laporkan Kabar
                                 </p>
-                                <p className="text-[10px] text-rose-300/80 leading-tight mt-0.5">
+                                <p className="text-[10px] text-rose-500 leading-tight mt-0.5">
                                   Laporkan jika melanggar
                                 </p>
                               </div>
                             </button>
                           )}
 
-                          <div className="my-1 border-t border-neutral-800" />
+                          <div className="my-1 border-t border-neutral-200" />
 
                           {/* 3. Salin Teks Kabar */}
                           <button
@@ -5885,10 +5885,10 @@ export default function KarebaFeedFinal() {
                               showToast("Teks kabar berhasil disalin!");
                               setActiveMenuPostId(null);
                             }}
-                            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-neutral-800 transition cursor-pointer group"
+                            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-[#F0F2F5] transition cursor-pointer group"
                           >
-                            <Copy className="w-4 h-4 shrink-0 text-neutral-300 transition-transform group-hover:scale-110" />
-                            <span className="text-xs font-medium text-neutral-200">Salin Teks</span>
+                            <Copy className="w-4 h-4 shrink-0 text-neutral-600 transition-transform group-hover:scale-110" />
+                            <span className="text-xs font-medium text-neutral-800">Salin Teks</span>
                           </button>
 
                           {/* 4. Salin Tautan */}
@@ -5902,10 +5902,10 @@ export default function KarebaFeedFinal() {
                                 showToast("Tautan kabar berhasil disalin");
                                 setActiveMenuPostId(null);
                               }}
-                              className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-neutral-800 transition cursor-pointer group"
+                              className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-[#F0F2F5] transition cursor-pointer group"
                             >
-                              <Link2 className="w-4 h-4 shrink-0 text-neutral-300 transition-transform group-hover:scale-110" />
-                              <span className="text-xs font-medium text-neutral-200">Salin Tautan</span>
+                              <Link2 className="w-4 h-4 shrink-0 text-neutral-600 transition-transform group-hover:scale-110" />
+                              <span className="text-xs font-medium text-neutral-800">Salin Tautan</span>
                             </button>
                           )}
 
@@ -5918,14 +5918,14 @@ export default function KarebaFeedFinal() {
                               showToast("Link Kareba'Ta berhasil disalin!");
                               setActiveMenuPostId(null);
                             }}
-                            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-neutral-800 transition cursor-pointer group"
+                            className="w-full px-3.5 py-2 text-left flex items-center gap-2.5 hover:bg-emerald-50 transition cursor-pointer group"
                           >
                             <KarebaPinIcon size={16} className="shrink-0 transition-transform group-hover:scale-110" />
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-bold leading-tight text-emerald-400">
+                              <p className="text-xs font-bold leading-tight text-[#00632B]">
                                 Link Kareba&apos;Ta
                               </p>
-                              <p className="text-[10px] text-neutral-400 leading-tight mt-0.5">
+                              <p className="text-[10px] text-neutral-500 leading-tight mt-0.5">
                                 Klik untuk salin link aplikasi
                               </p>
                             </div>
@@ -6007,7 +6007,7 @@ export default function KarebaFeedFinal() {
 
                 {/* Baris Ringkasan Reaksi (Kiri) & Jumlah Komentar (Kanan) */}
                 {(f.like > 0 || (f.comments?.length || 0) > 0) && (
-                  <div className="px-3.5 sm:px-4 pb-1.5 flex items-center flex-wrap justify-between gap-2 text-xs text-neutral-400">
+                  <div className="px-3.5 sm:px-4 pb-1.5 flex items-center flex-wrap justify-between gap-2 text-xs text-neutral-600">
                     <div className="min-w-0">
                       {f.like > 0 && (
                         <ReactionBadge
@@ -6026,7 +6026,7 @@ export default function KarebaFeedFinal() {
                             setActiveCommentItem(f);
                           }
                         }}
-                        className="text-xs font-medium text-neutral-400 hover:text-emerald-400 hover:underline transition cursor-pointer ml-auto shrink-0 whitespace-nowrap"
+                        className="text-xs font-medium text-neutral-600 hover:text-[#00632B] hover:underline transition cursor-pointer ml-auto shrink-0 whitespace-nowrap"
                       >
                         {f.comments!.length.toLocaleString("id-ID")} Komentar
                       </button>
@@ -6035,7 +6035,7 @@ export default function KarebaFeedFinal() {
                 )}
 
                 {/* Post Actions: Suka / Reaksi, Komentar, Bagikan (Kiri) & Jumlah Share (Kanan Sejajar Icon Share) */}
-                <div className="px-3.5 sm:px-4 flex items-center flex-wrap justify-between gap-x-2 gap-y-1 text-[clamp(12.5px,3.4vw,14px)] font-bold text-neutral-300">
+                <div className="px-3.5 sm:px-4 pt-1 border-t border-neutral-100 flex items-center flex-wrap justify-between gap-x-2 gap-y-1 text-[clamp(12.5px,3.4vw,14px)] font-bold text-neutral-600">
                   <div className="flex items-center flex-wrap gap-x-3.5 sm:gap-x-6 gap-y-1 min-w-0">
                     <ReactionButton
                       postId={f.id}
@@ -6053,10 +6053,10 @@ export default function KarebaFeedFinal() {
                           setActiveCommentItem(f);
                         }
                       }}
-                      className="flex items-center gap-1.5 py-1.5 min-h-[40px] cursor-pointer transition hover:text-emerald-400 text-neutral-400"
+                      className="flex items-center gap-1.5 py-1.5 min-h-[40px] cursor-pointer transition hover:text-[#00632B] text-neutral-600"
                       aria-label="Komentar"
                     >
-                      <MessageSquare className="w-[clamp(18px,4.8vw,21px)] h-[clamp(18px,4.8vw,21px)] text-neutral-400" />
+                      <MessageSquare className="w-[clamp(18px,4.8vw,21px)] h-[clamp(18px,4.8vw,21px)] text-neutral-600" />
                       <span className="whitespace-nowrap font-bold">Komentar</span>
                     </button>
 
@@ -6066,11 +6066,11 @@ export default function KarebaFeedFinal() {
                         type="button"
                         onClick={() => setActiveSharePostId((prev) => (prev === f.id ? null : f.id))}
                         className={`flex items-center gap-1.5 py-1.5 min-h-[40px] cursor-pointer transition ${
-                          activeSharePostId === f.id ? "text-emerald-400 font-bold" : "hover:text-emerald-400 text-neutral-400"
+                          activeSharePostId === f.id ? "text-[#00632B] font-bold" : "hover:text-[#00632B] text-neutral-600"
                         }`}
                         aria-label="Bagikan"
                       >
-                        <Share2 className="w-[clamp(18px,4.8vw,21px)] h-[clamp(18px,4.8vw,21px)] text-neutral-400" />
+                        <Share2 className="w-[clamp(18px,4.8vw,21px)] h-[clamp(18px,4.8vw,21px)] text-neutral-600" />
                         <span className="whitespace-nowrap font-bold">Bagikan</span>
                       </button>
                     )}
@@ -6081,7 +6081,7 @@ export default function KarebaFeedFinal() {
                       id={`share-count-${f.id}`}
                       type="button"
                       onClick={() => setActiveSharePostId((prev) => (prev === f.id ? null : f.id))}
-                      className="text-xs font-medium text-neutral-400 hover:text-emerald-400 hover:underline transition cursor-pointer ml-auto shrink-0 whitespace-nowrap"
+                      className="text-xs font-medium text-neutral-600 hover:text-[#00632B] hover:underline transition cursor-pointer ml-auto shrink-0 whitespace-nowrap"
                       aria-label={`Dibagikan ${f.shares!.toLocaleString("id-ID")} kali`}
                       title={`Dibagikan ${f.shares!.toLocaleString("id-ID")} kali`}
                     >
@@ -6092,7 +6092,7 @@ export default function KarebaFeedFinal() {
 
                 {/* Bar Bagikan Interaktif (FB, WA, Salin) */}
                 {SHOW_POST_SHARE_BUTTON && activeSharePostId === f.id && (
-                  <div className="mx-3.5 sm:mx-4 mt-2.5 px-3 py-0.5 bg-neutral-900 rounded-2xl border border-neutral-800 flex items-center flex-wrap justify-between gap-2 animate-fade-in">
+                  <div className="mx-3.5 sm:mx-4 mt-2.5 px-3 py-0.5 bg-[#F0F2F5] rounded-2xl border border-neutral-200 flex items-center flex-wrap justify-between gap-2 animate-fade-in">
                     <ShareBar
                       newsUrl={buildPostShareUrl(f.id)}
                       title={f.text}
@@ -6104,7 +6104,7 @@ export default function KarebaFeedFinal() {
                     <button
                       type="button"
                       onClick={() => setActiveSharePostId(null)}
-                      className="p-1 rounded-full text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800 transition shrink-0"
+                      className="p-1 rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-neutral-200 transition shrink-0"
                       aria-label="Tutup"
                     >
                       <X className="w-4 h-4" />
@@ -6135,7 +6135,7 @@ export default function KarebaFeedFinal() {
 
                 return (
                   <div key={`ad-slot-${f.id}-${adToShow.id}`} className="w-full">
-                    <div className="w-full h-[2px] bg-neutral-800" aria-hidden="true" />
+                    <div className="w-full h-2 bg-[#F0F2F5]" aria-hidden="true" />
                     <SponsorAdCard
                       ad={adToShow}
                       onOpenHelp={() => setIsHelpOpen(true)}
@@ -6155,14 +6155,14 @@ export default function KarebaFeedFinal() {
             id="scroll-to-top-btn"
             type="button"
             onClick={scrollToTop}
-            className="fixed z-40 bg-neutral-900/85 hover:bg-neutral-950 active:scale-90 text-white px-2.5 sm:px-3 py-1.5 rounded-full shadow-lg backdrop-blur-md border border-neutral-700/50 flex items-center gap-1.5 transition-all duration-200 cursor-pointer animate-fade-in group select-none"
+            className="fixed z-40 bg-white/95 hover:bg-white active:scale-90 text-neutral-800 px-2.5 sm:px-3 py-1.5 rounded-full shadow-lg backdrop-blur-md border border-neutral-200 flex items-center gap-1.5 transition-all duration-200 cursor-pointer animate-fade-in group select-none"
             style={{
               bottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))",
               right: "max(0.875rem, calc((100vw - 500px) / 2 + 0.875rem))",
             }}
             aria-label="Kembali ke media paling atas"
           >
-            <ChevronUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5] group-hover:-translate-y-0.5 transition-transform" />
+            <ChevronUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5] group-hover:-translate-y-0.5 transition-transform text-[#00632B]" />
             <span className="text-[11px] sm:text-xs font-semibold tracking-tight">Ke Atas</span>
           </button>
         )}
@@ -6173,30 +6173,30 @@ export default function KarebaFeedFinal() {
         {postToDelete && (
           <div
             id="delete-post-modal-overlay"
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 w-full max-w-[500px] mx-auto box-border animate-fade-in touch-none overscroll-contain select-none"
+            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 w-full max-w-[500px] mx-auto box-border animate-fade-in touch-none overscroll-contain select-none"
             onClick={() => setPostToDelete(null)}
             onTouchMove={(e) => e.preventDefault()}
             onWheel={(e) => e.preventDefault()}
           >
             <div
-              className="bg-neutral-950 border border-neutral-800 rounded-2xl w-full p-4 sm:p-5 space-y-4 shadow-2xl touch-auto select-auto box-border"
+              className="bg-white border border-neutral-200 rounded-2xl w-full p-4 sm:p-5 space-y-4 shadow-2xl touch-auto select-auto box-border"
               onClick={(e) => e.stopPropagation()}
               onTouchMove={(e) => e.stopPropagation()}
               onWheel={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-bold text-base text-neutral-100">Hapus Kabar</h3>
+                <h3 className="font-bold text-base text-neutral-900">Hapus Kabar</h3>
                 <button
                   type="button"
                   onClick={() => setPostToDelete(null)}
-                  className="p-1 rounded-full text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800 transition cursor-pointer shrink-0"
+                  className="p-1 rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-[#F0F2F5] transition cursor-pointer shrink-0"
                   aria-label="Tutup"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <p className="text-sm text-neutral-300 leading-relaxed">
+              <p className="text-sm text-neutral-600 leading-relaxed">
                 Apakah Anda yakin ingin menghapus kabar ini? Kabar akan dihapus dari Kareba&apos;Ta.
               </p>
 
@@ -6205,7 +6205,7 @@ export default function KarebaFeedFinal() {
                   id="cancel-delete-post-btn"
                   type="button"
                   onClick={() => setPostToDelete(null)}
-                  className="flex-1 min-w-[100px] py-2 text-xs font-semibold text-neutral-200 bg-neutral-800 hover:bg-neutral-700 rounded-xl transition cursor-pointer"
+                  className="flex-1 min-w-[100px] py-2 text-xs font-semibold text-neutral-800 bg-[#F0F2F5] hover:bg-neutral-200 rounded-xl transition cursor-pointer"
                 >
                   Batal
                 </button>
@@ -6230,7 +6230,7 @@ export default function KarebaFeedFinal() {
         {editingPost && (
           <div
             id="edit-post-modal-overlay"
-            className="fixed inset-0 z-[80] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 w-full max-w-[500px] mx-auto box-border animate-fade-in touch-none overscroll-contain select-none"
+            className="fixed inset-0 z-[80] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 w-full max-w-[500px] mx-auto box-border animate-fade-in touch-none overscroll-contain select-none"
             onClick={() => {
               if (!isSavingPostEdit && !isProcessingEditMedia) {
                 closeEditPostModal();
@@ -6240,7 +6240,7 @@ export default function KarebaFeedFinal() {
             onWheel={(e) => e.preventDefault()}
           >
             <div
-              className="bg-neutral-950 border border-neutral-800 rounded-3xl w-full p-4 sm:p-5 space-y-4 shadow-2xl touch-auto select-auto animate-in zoom-in-95 duration-150 box-border max-h-[90dvh] overflow-y-auto"
+              className="bg-white border border-neutral-200 rounded-3xl w-full p-4 sm:p-5 space-y-4 shadow-2xl touch-auto select-auto animate-in zoom-in-95 duration-150 box-border max-h-[90dvh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
               onTouchMove={(e) => e.stopPropagation()}
               onWheel={(e) => e.stopPropagation()}
@@ -6255,21 +6255,21 @@ export default function KarebaFeedFinal() {
               />
 
               {/* Header Modal */}
-              <div className="flex items-center justify-between gap-2 pb-1 border-b border-neutral-800">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-200">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-2xl bg-emerald-950/70 text-emerald-400 flex items-center justify-center border border-emerald-700/60 shadow-2xs shrink-0">
-                    <Edit3 className="w-5 h-5 text-emerald-400" />
+                  <div className="w-9 h-9 rounded-2xl bg-emerald-50 text-[#00632B] flex items-center justify-center border border-emerald-200 shadow-2xs shrink-0">
+                    <Edit3 className="w-5 h-5 text-[#00632B]" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-bold text-base text-neutral-100 leading-tight">Edit Kabar</h3>
-                    <p className="text-xs text-neutral-400 mt-0.5">Ubah tulisan, foto/video, atau lokasi kabar</p>
+                    <h3 className="font-bold text-base text-neutral-900 leading-tight">Edit Kabar</h3>
+                    <p className="text-xs text-neutral-500 mt-0.5">Ubah tulisan, foto/video, atau lokasi kabar</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   disabled={isSavingPostEdit || isProcessingEditMedia}
                   onClick={closeEditPostModal}
-                  className="p-1.5 rounded-full text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800 transition cursor-pointer disabled:opacity-40 shrink-0"
+                  className="p-1.5 rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-[#F0F2F5] transition cursor-pointer disabled:opacity-40 shrink-0"
                   aria-label="Tutup"
                 >
                   <X className="w-5 h-5" />
@@ -6279,14 +6279,14 @@ export default function KarebaFeedFinal() {
               {/* Area Ganti / Tambah Foto atau Video */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-neutral-300">Foto / Video</span>
+                  <span className="text-xs font-semibold text-neutral-700">Foto / Video</span>
                   <div className="flex items-center gap-1.5">
                     {editingPostMediaChanged && (
                       <button
                         type="button"
                         disabled={isSavingPostEdit || isProcessingEditMedia}
                         onClick={handleRevertEditMedia}
-                        className="text-[11px] font-semibold text-neutral-300 hover:text-white px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 transition cursor-pointer disabled:opacity-50"
+                        className="text-[11px] font-semibold text-neutral-700 hover:text-neutral-900 px-2.5 py-1 rounded-lg bg-[#F0F2F5] hover:bg-neutral-200 transition cursor-pointer disabled:opacity-50"
                       >
                         Batal Ganti
                       </button>
@@ -6296,7 +6296,7 @@ export default function KarebaFeedFinal() {
                       type="button"
                       disabled={isSavingPostEdit || isProcessingEditMedia}
                       onClick={() => editMediaInputRef.current?.click()}
-                      className="text-[11px] font-bold text-emerald-400 hover:text-white bg-emerald-950/60 hover:bg-[#00632B] border border-emerald-700/60 px-2.5 py-1 rounded-lg transition cursor-pointer disabled:opacity-50 flex items-center gap-1"
+                      className="text-[11px] font-bold text-[#00632B] hover:text-white bg-emerald-50 hover:bg-[#00632B] border border-emerald-200 px-2.5 py-1 rounded-lg transition cursor-pointer disabled:opacity-50 flex items-center gap-1"
                     >
                       <ImageIcon className="w-3.5 h-3.5" />
                       <span>{editingPostMediaUrl ? "Ganti Foto / Video" : "Tambah Foto / Video"}</span>
@@ -6305,12 +6305,12 @@ export default function KarebaFeedFinal() {
                 </div>
 
                 {isProcessingEditMedia ? (
-                  <div className="w-full h-36 rounded-2xl bg-neutral-900 border border-neutral-800 flex flex-col items-center justify-center gap-2 text-xs text-neutral-400">
-                    <div className="w-5 h-5 border-2 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin" />
+                  <div className="w-full h-36 rounded-2xl bg-[#F0F2F5] border border-neutral-200 flex flex-col items-center justify-center gap-2 text-xs text-neutral-600">
+                    <div className="w-5 h-5 border-2 border-[#00632B]/25 border-t-[#00632B] rounded-full animate-spin" />
                     <span>Memproses media...</span>
                   </div>
                 ) : editingPostMediaUrl ? (
-                  <div className="relative w-full rounded-2xl overflow-hidden bg-black border border-neutral-800 max-h-56 flex items-center justify-center">
+                  <div className={`relative w-full rounded-2xl overflow-hidden border border-neutral-200 max-h-56 flex items-center justify-center ${editingPostMediaType === "video" ? "bg-black" : "bg-neutral-100"}`}>
                     {editingPostMediaType === "video" ? (
                       <video
                         src={editingPostMediaUrl}
@@ -6323,7 +6323,7 @@ export default function KarebaFeedFinal() {
                       <img
                         src={editingPostMediaUrl}
                         alt="Pratinjau edit media"
-                        className="w-full max-h-56 object-contain bg-black"
+                        className="w-full max-h-56 object-contain bg-neutral-100"
                       />
                     )}
                     {editingPostMediaChanged && (
@@ -6337,7 +6337,7 @@ export default function KarebaFeedFinal() {
 
               {/* Area Input Teks */}
               <div className="space-y-1.5">
-                <label htmlFor="edit-post-textarea" className="block text-xs font-semibold text-neutral-300">
+                <label htmlFor="edit-post-textarea" className="block text-xs font-semibold text-neutral-700">
                   Teks / Deskripsi Kabar
                 </label>
                 <div className="relative">
@@ -6349,15 +6349,15 @@ export default function KarebaFeedFinal() {
                     placeholder="Tuliskan perbaikan teks kabar Anda..."
                     disabled={isSavingPostEdit}
                     maxLength={3000}
-                    className="w-full min-w-0 p-3.5 text-sm text-neutral-100 bg-neutral-900 rounded-2xl border border-neutral-800 focus:bg-neutral-950 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all placeholder:text-neutral-500 resize-none"
+                    className="w-full min-w-0 p-3.5 text-sm text-neutral-900 bg-[#F0F2F5] rounded-2xl border border-neutral-200 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#00632B] focus:border-transparent transition-all placeholder:text-neutral-500 resize-none"
                     autoFocus
                   />
-                  <div className="flex justify-end pr-1 text-[11px] text-neutral-400 font-medium">
+                  <div className="flex justify-end pr-1 text-[11px] text-neutral-500 font-medium">
                     <span>{editingPostText.length} / 3000 karakter</span>
                   </div>
                 </div>
                 {!checkContentModeration(editingPostText).isClean && (
-                  <p className="text-[11px] text-rose-400 font-medium">
+                  <p className="text-[11px] text-rose-600 font-medium">
                     Peringatan: Teks terdeteksi mengandung kata tidak pantas ("{checkContentModeration(editingPostText).flaggedWord}").
                   </p>
                 )}
@@ -6366,11 +6366,11 @@ export default function KarebaFeedFinal() {
               {/* Area Input Lokasi */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label htmlFor="edit-post-location-input" className="flex items-center gap-1.5 text-xs font-semibold text-neutral-300">
+                  <label htmlFor="edit-post-location-input" className="flex items-center gap-1.5 text-xs font-semibold text-neutral-700">
                     <MapPin className="w-3.5 h-3.5 text-amber-500" />
                     <span>Lokasi Kabar</span>
                   </label>
-                  <span className="text-[11px] text-neutral-400 font-medium">
+                  <span className="text-[11px] text-neutral-500 font-medium">
                     {editingPostLocation.length}/30
                   </span>
                 </div>
@@ -6382,10 +6382,10 @@ export default function KarebaFeedFinal() {
                   placeholder="Contoh: Makassar, Pantai Losari..."
                   disabled={isSavingPostEdit}
                   maxLength={30}
-                  className="w-full min-w-0 px-3.5 py-2.5 text-sm text-neutral-100 bg-neutral-900 rounded-xl border border-neutral-800 focus:bg-neutral-950 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all placeholder:text-neutral-500"
+                  className="w-full min-w-0 px-3.5 py-2.5 text-sm text-neutral-900 bg-[#F0F2F5] rounded-xl border border-neutral-200 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#00632B] focus:border-transparent transition-all placeholder:text-neutral-500"
                 />
                 {editingPostLocation.trim() && !checkContentModeration(editingPostLocation).isClean && (
-                  <p className="text-[11px] text-rose-400 font-medium">
+                  <p className="text-[11px] text-rose-600 font-medium">
                     Peringatan: Lokasi mengandung kata tidak pantas ("{checkContentModeration(editingPostLocation).flaggedWord}").
                   </p>
                 )}
@@ -6398,7 +6398,7 @@ export default function KarebaFeedFinal() {
                   type="button"
                   disabled={isSavingPostEdit || isProcessingEditMedia}
                   onClick={closeEditPostModal}
-                  className="flex-1 min-w-[100px] py-2.5 text-xs font-semibold text-neutral-200 bg-neutral-800 hover:bg-neutral-700 rounded-xl transition cursor-pointer disabled:opacity-50"
+                  className="flex-1 min-w-[100px] py-2.5 text-xs font-semibold text-neutral-800 bg-[#F0F2F5] hover:bg-neutral-200 rounded-xl transition cursor-pointer disabled:opacity-50"
                 >
                   Batal
                 </button>
@@ -6430,18 +6430,18 @@ export default function KarebaFeedFinal() {
         {reportPostData && (
           <div
             id="report-post-modal-overlay"
-            className="fixed inset-0 z-50 bg-black flex flex-col w-full max-w-[500px] mx-auto box-border animate-fade-in touch-manipulation overscroll-none"
+            className="fixed inset-0 z-50 bg-[#F0F2F5] flex flex-col w-full max-w-[500px] mx-auto box-border animate-fade-in touch-manipulation overscroll-none"
             style={{ touchAction: "manipulation", overscrollBehavior: "none", paddingTop: "env(safe-area-inset-top, 0px)" }}
           >
             {/* Header Full Screen */}
-            <div className="sticky top-0 z-10 bg-black border-b border-neutral-800 px-4 py-3.5 flex items-center justify-between shadow-xs">
+            <div className="sticky top-0 z-10 bg-white border-b border-neutral-200 px-4 py-3.5 flex items-center justify-between shadow-2xs">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-red-950/80 border border-red-800/60 text-red-400 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-full bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
                   <Flag className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-base text-neutral-100 leading-tight">Laporkan Kabar</h3>
-                  <p className="text-xs text-neutral-400 mt-0.5">Kabar oleh @{reportPostData.user}</p>
+                  <h3 className="font-bold text-base text-neutral-900 leading-tight">Laporkan Kabar</h3>
+                  <p className="text-xs text-neutral-500 mt-0.5">Kabar oleh @{reportPostData.user}</p>
                 </div>
               </div>
               <button
@@ -6451,7 +6451,7 @@ export default function KarebaFeedFinal() {
                   setReportPostData(null);
                   setReportSuccessInfo(null);
                 }}
-                className="p-2 rounded-full text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800 transition cursor-pointer"
+                className="p-2 rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-[#F0F2F5] transition cursor-pointer"
                 aria-label="Tutup Halaman Laporan"
               >
                 <X className="w-5 h-5" />
@@ -6460,35 +6460,35 @@ export default function KarebaFeedFinal() {
 
             {reportSuccessInfo ? (
               /* Tampilan Konfirmasi Sukses Pelaporan ala Instagram / Facebook */
-              <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center text-center animate-fade-in space-y-4">
-                <div className="w-16 h-16 rounded-full bg-emerald-950/80 border border-emerald-700/60 text-emerald-400 flex items-center justify-center shadow-xs">
+              <div className="flex-1 overflow-y-auto p-6 bg-white flex flex-col items-center justify-center text-center animate-fade-in space-y-4">
+                <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-[#00632B] flex items-center justify-center shadow-xs">
                   <ShieldCheck className="w-9 h-9" />
                 </div>
                 <div className="space-y-1.5 max-w-xs">
-                  <h3 className="text-lg font-bold text-neutral-100">
+                  <h3 className="text-lg font-bold text-neutral-900">
                     Terima Kasih Atas Laporan Anda
                   </h3>
-                  <p className="text-xs text-neutral-300 leading-relaxed">
-                    Laporan Anda mengenai kabar dari <span className="font-semibold text-white">@{reportSuccessInfo.targetUser}</span> telah berhasil dikirimkan ke tim pengawas.
+                  <p className="text-xs text-neutral-600 leading-relaxed">
+                    Laporan Anda mengenai kabar dari <span className="font-semibold text-neutral-900">@{reportSuccessInfo.targetUser}</span> telah berhasil dikirimkan ke tim pengawas.
                   </p>
                 </div>
 
                 {/* Info Kotak Penjelasan */}
-                <div className="w-full bg-neutral-950 border border-neutral-800 rounded-2xl p-4 text-left space-y-2.5 text-xs text-neutral-300">
+                <div className="w-full bg-[#F0F2F5] border border-neutral-200 rounded-2xl p-4 text-left space-y-2.5 text-xs text-neutral-700">
                   <div className="flex items-start gap-2.5">
-                    <div className="w-2 h-2 rounded-full bg-emerald-400 mt-1.5 shrink-0" />
+                    <div className="w-2 h-2 rounded-full bg-[#00632B] mt-1.5 shrink-0" />
                     <p className="leading-snug">
                       <b>Postingan telah disembunyikan</b> dari linimasa beranda Anda agar Anda tidak melihatnya kembali.
                     </p>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <div className="w-2 h-2 rounded-full bg-emerald-400 mt-1.5 shrink-0" />
+                    <div className="w-2 h-2 rounded-full bg-[#00632B] mt-1.5 shrink-0" />
                     <p className="leading-snug">
                       <b>Identitas Anda aman & rahasia.</b> Pengguna yang dilaporkan tidak akan pernah mengetahui siapa yang melaporkan.
                     </p>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <div className="w-2 h-2 rounded-full bg-emerald-400 mt-1.5 shrink-0" />
+                    <div className="w-2 h-2 rounded-full bg-[#00632B] mt-1.5 shrink-0" />
                     <p className="leading-snug">
                       <b>Pengawas akan meninjau</b> konten ini dan mengambil tindakan tegas jika terbukti melanggar Pedoman Komunitas Kareba'Ta.
                     </p>
@@ -6516,7 +6516,7 @@ export default function KarebaFeedFinal() {
                       setReportSuccessInfo(null);
                       setReportPostData(null);
                     }}
-                    className="w-full py-2.5 px-4 text-neutral-400 hover:text-neutral-200 font-semibold text-xs transition cursor-pointer"
+                    className="w-full py-2.5 px-4 text-neutral-600 hover:text-neutral-900 font-semibold text-xs transition cursor-pointer"
                   >
                     Batalkan Sembunyikan Postingan
                   </button>
@@ -6525,17 +6525,17 @@ export default function KarebaFeedFinal() {
             ) : (
               <>
                 {/* Konten Halaman Full Screen (Scrollable) */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-white">
                   {/* Kutipan konten yang dilaporkan */}
                   {reportPostData.text && (
-                    <div className="bg-neutral-950 border border-neutral-800 rounded-xl p-3 text-xs text-neutral-300 italic">
+                    <div className="bg-[#F0F2F5] border border-neutral-200 rounded-xl p-3 text-xs text-neutral-700 italic">
                       &ldquo;{reportPostData.text}&rdquo;
                     </div>
                   )}
 
                   {/* Pilihan alasan pelaporan dengan deskripsi tegas untuk asusila / sensual */}
                   <div>
-                    <label className="text-xs font-bold text-neutral-200 block mb-2">
+                    <label className="text-xs font-bold text-neutral-800 block mb-2">
                       Pilih Alasan Pelaporan:
                     </label>
                     <div className="space-y-2">
@@ -6572,20 +6572,20 @@ export default function KarebaFeedFinal() {
                             onClick={() => setReportReason(opt.title)}
                             className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition select-none ${
                               isSelected
-                                ? "border-red-500/80 bg-red-950/40 text-neutral-100 ring-1 ring-red-500/60 shadow-xs"
-                                : "border-neutral-800 bg-neutral-950 hover:border-neutral-700 hover:bg-neutral-900 text-neutral-300"
+                                ? "border-red-500 bg-red-50 text-neutral-900 ring-1 ring-red-500/40 shadow-xs"
+                                : "border-neutral-200 bg-white hover:border-neutral-300 hover:bg-[#F0F2F5] text-neutral-700"
                             }`}
                           >
                             {/* Cincin Lingkaran: Abu-abu netral secara default, berubah Merah saat dipilih */}
                             <div
                               className={`w-4 h-4 rounded-full mt-0.5 shrink-0 flex items-center justify-center transition-all ${
                                 isSelected
-                                  ? "border-2 border-red-500 bg-neutral-900 ring-2 ring-red-500/30"
-                                  : "border-2 border-neutral-600 bg-neutral-900"
+                                  ? "border-2 border-red-600 bg-white ring-2 ring-red-500/20"
+                                  : "border-2 border-neutral-400 bg-white"
                               }`}
                             >
                               {isSelected && (
-                                <div className="w-2 h-2 rounded-full bg-red-500 transition-transform scale-100" />
+                                <div className="w-2 h-2 rounded-full bg-red-600 transition-transform scale-100" />
                               )}
                             </div>
                             <input
@@ -6596,10 +6596,10 @@ export default function KarebaFeedFinal() {
                               className="sr-only"
                             />
                             <div className="min-w-0">
-                              <p className={`text-xs font-bold leading-tight ${isSelected ? "text-red-300" : "text-neutral-100"}`}>
+                              <p className={`text-xs font-bold leading-tight ${isSelected ? "text-red-700" : "text-neutral-900"}`}>
                                 {opt.title}
                               </p>
-                              <p className="text-[11px] text-neutral-400 leading-normal mt-1">{opt.desc}</p>
+                              <p className="text-[11px] text-neutral-600 leading-normal mt-1">{opt.desc}</p>
                             </div>
                           </label>
                         );
@@ -6609,7 +6609,7 @@ export default function KarebaFeedFinal() {
 
                   {/* Catatan tambahan opsional */}
                   <div>
-                    <label className="text-xs font-semibold text-neutral-300 block mb-1">
+                    <label className="text-xs font-semibold text-neutral-700 block mb-1">
                       Keterangan Tambahan <span className="text-neutral-500 font-normal">(Opsional)</span>
                     </label>
                     <textarea
@@ -6618,22 +6618,22 @@ export default function KarebaFeedFinal() {
                       onChange={(e) => setReportDetails(e.target.value)}
                       placeholder="Jelaskan detail tindakan atau bagian yang melanggar..."
                       rows={3}
-                      className="w-full bg-neutral-900 border border-neutral-700 rounded-xl p-3 text-base text-neutral-100 placeholder-neutral-500 outline-none focus:border-red-500 focus:bg-neutral-950 transition resize-none"
+                      className="w-full bg-[#F0F2F5] border border-neutral-200 rounded-xl p-3 text-base text-neutral-900 placeholder-neutral-500 outline-none focus:border-red-500 focus:bg-white transition resize-none"
                     />
                   </div>
 
-                  <div className="bg-amber-950/50 border border-amber-700/50 rounded-xl p-3 text-[11px] text-amber-200 leading-relaxed">
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 leading-relaxed">
                     Laporan Anda bersifat rahasia. Tim moderator Kareba&apos;Ta akan segera meninjau dan menghapus konten jika terbukti melanggar norma komunitas.
                   </div>
                 </div>
 
                 {/* Footer Tombol Aksi Sticky di Bawah */}
-                <div className="sticky bottom-0 bg-black border-t border-neutral-800 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-wrap gap-2.5 shadow-lg">
+                <div className="sticky bottom-0 bg-white border-t border-neutral-200 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] flex flex-wrap gap-2.5 shadow-lg">
                   <button
                     id="cancel-report-btn"
                     type="button"
                     onClick={() => setReportPostData(null)}
-                    className="flex-1 min-w-[100px] py-3 text-xs font-semibold text-neutral-200 bg-neutral-800 hover:bg-neutral-700 rounded-xl transition cursor-pointer"
+                    className="flex-1 min-w-[100px] py-3 text-xs font-semibold text-neutral-800 bg-[#F0F2F5] hover:bg-neutral-200 rounded-xl transition cursor-pointer"
                   >
                     Batal
                   </button>
@@ -6642,10 +6642,10 @@ export default function KarebaFeedFinal() {
                     type="button"
                     onClick={handleConfirmReport}
                     disabled={!reportReason}
-                    className={`flex-1 min-w-[130px] py-3 text-xs font-bold text-white rounded-xl transition cursor-pointer shadow-md flex items-center justify-center gap-1.5 ${
+                    className={`flex-1 min-w-[130px] py-3 text-xs font-bold rounded-xl transition shadow-md flex items-center justify-center gap-1.5 ${
                       reportReason
-                        ? "bg-red-600 hover:bg-red-700 active:scale-[0.99]"
-                        : "bg-neutral-800 text-neutral-500 cursor-not-allowed shadow-none"
+                        ? "bg-red-600 hover:bg-red-700 text-white cursor-pointer active:scale-[0.99]"
+                        : "bg-neutral-200 text-neutral-400 cursor-not-allowed shadow-none"
                     }`}
                   >
                     <Flag className="w-4 h-4 shrink-0" />
@@ -6657,43 +6657,43 @@ export default function KarebaFeedFinal() {
           </div>
         )}
 
-        {/* MODAL EDIT PROFIL WARGA (IN-APP) - LATAR GELAP */}
+        {/* MODAL EDIT PROFIL WARGA (IN-APP) - TEMA TERANG */}
         {isEditProfileOpen && (
           <div
             id="edit-profile-modal-overlay"
-            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 w-full max-w-[500px] mx-auto box-border touch-none overscroll-contain select-none animate-fade-in"
+            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 w-full max-w-[500px] mx-auto box-border touch-none overscroll-contain select-none animate-fade-in"
             onClick={() => setIsEditProfileOpen(false)}
             onTouchMove={(e) => e.preventDefault()}
             onWheel={(e) => e.preventDefault()}
           >
             <div
-              className="bg-neutral-950 border border-neutral-800 rounded-2xl w-full p-4 sm:p-5 space-y-4 shadow-2xl touch-auto select-auto box-border max-h-[90dvh] overflow-y-auto"
+              className="bg-white border border-neutral-200 rounded-2xl w-full p-4 sm:p-5 space-y-4 shadow-2xl touch-auto select-auto box-border max-h-[90dvh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
               onTouchMove={(e) => e.stopPropagation()}
               onWheel={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h3 className="font-bold text-base text-neutral-100">Ubah Nama Pengguna</h3>
-                  <p className="text-[11px] text-neutral-400">Maksimal 13 huruf</p>
+                  <h3 className="font-bold text-base text-neutral-900">Ubah Nama Pengguna</h3>
+                  <p className="text-[11px] text-neutral-500">Maksimal 13 huruf</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsEditProfileOpen(false)}
-                  className="text-neutral-400 hover:text-neutral-200 p-1 cursor-pointer rounded-lg hover:bg-neutral-800 transition"
+                  className="text-neutral-500 hover:text-neutral-900 p-1 cursor-pointer rounded-lg hover:bg-[#F0F2F5] transition"
                   aria-label="Tutup modal"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
               {/* Pratinjau Foto Profil dengan Huruf Pertama */}
-              <div className="flex items-center gap-3 p-3 bg-neutral-900 rounded-xl border border-neutral-800">
+              <div className="flex items-center gap-3 p-3 bg-[#F0F2F5] rounded-xl border border-neutral-200">
                 <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#00632B] to-[#004f22] text-white font-extrabold text-xl flex items-center justify-center shrink-0 border-2 border-[#E5A000] select-none">
                   {(newUserNameInput.trim().replace(/^@/, "")[0] || (userName[0] || "W")).toUpperCase()}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] text-neutral-400 font-medium">Foto Profil (Huruf Pertama Nama Pengguna):</p>
-                  <p className="text-sm font-bold text-neutral-100 truncate">
+                  <p className="text-[11px] text-neutral-500 font-medium">Foto Profil (Huruf Pertama Nama Pengguna):</p>
+                  <p className="text-sm font-bold text-neutral-900 truncate">
                     Huruf "{(newUserNameInput.trim().replace(/^@/, "")[0] || (userName[0] || "W")).toUpperCase()}"
                   </p>
                 </div>
@@ -6701,15 +6701,15 @@ export default function KarebaFeedFinal() {
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="edit-username-input" className="text-xs text-neutral-300 font-medium">
+                  <label htmlFor="edit-username-input" className="text-xs text-neutral-700 font-medium">
                     Nama Pengguna
                   </label>
-                  <span className={`text-[11px] font-semibold ${newUserNameInput.length >= 13 ? "text-amber-400" : "text-neutral-400"}`}>
+                  <span className={`text-[11px] font-semibold ${newUserNameInput.length >= 13 ? "text-amber-600" : "text-neutral-500"}`}>
                     {newUserNameInput.length}/13
                   </span>
                 </div>
-                <div className="relative flex items-center bg-neutral-900 rounded-xl border border-neutral-700 focus-within:border-emerald-500 focus-within:bg-neutral-950 transition-all">
-                  <span className="pl-3.5 text-sm font-semibold select-none text-neutral-400">
+                <div className="relative flex items-center bg-[#F0F2F5] rounded-xl border border-neutral-200 focus-within:border-[#00632B] focus-within:bg-white transition-all">
+                  <span className="pl-3.5 text-sm font-semibold select-none text-neutral-500">
                     @
                   </span>
                   <input
@@ -6757,11 +6757,11 @@ export default function KarebaFeedFinal() {
                       }
                     }}
                     placeholder="nama_kamu"
-                    className="w-full py-2.5 pl-1 pr-3 bg-transparent text-sm font-bold text-neutral-100 placeholder:text-neutral-500 placeholder:font-normal outline-none"
+                    className="w-full py-2.5 pl-1 pr-3 bg-transparent text-sm font-bold text-neutral-900 placeholder:text-neutral-400 placeholder:font-normal outline-none"
                     autoFocus
                   />
                 </div>
-                <p className="text-[11px] text-neutral-400 mt-1.5">
+                <p className="text-[11px] text-neutral-500 mt-1.5">
                   Maksimal 13 karakter huruf/angka.
                 </p>
               </div>
@@ -6769,7 +6769,7 @@ export default function KarebaFeedFinal() {
                 <button
                   type="button"
                   onClick={() => setIsEditProfileOpen(false)}
-                  className="px-3 py-2 text-xs font-semibold text-neutral-300 hover:text-white transition cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-semibold text-neutral-700 hover:text-neutral-900 bg-[#F0F2F5] hover:bg-neutral-200 rounded-xl transition cursor-pointer"
                 >
                   Batal
                 </button>
@@ -6813,7 +6813,7 @@ export default function KarebaFeedFinal() {
                   className={`px-4 py-2 text-xs font-semibold rounded-xl transition shadow-xs flex items-center gap-1.5 ${
                     newUserNameInput.trim().replace(/^@/, "")
                       ? "bg-[#00632B] hover:bg-[#004f22] text-white cursor-pointer active:scale-95"
-                      : "bg-neutral-800 text-neutral-500 cursor-not-allowed shadow-none"
+                      : "bg-neutral-200 text-neutral-400 cursor-not-allowed shadow-none"
                   }`}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
@@ -6828,39 +6828,39 @@ export default function KarebaFeedFinal() {
         {activeCommentItem && (
           <div
             id="comments-fullscreen-page"
-            className="fixed inset-0 z-[60] bg-black flex justify-center w-full h-[100dvh] overflow-hidden animate-fade-in"
+            className="fixed inset-0 z-[60] bg-[#F0F2F5] flex justify-center w-full h-[100dvh] overflow-hidden animate-fade-in"
           >
             <div
-              className="w-full max-w-[500px] mx-auto box-border bg-black flex flex-col h-full overflow-hidden"
+              className="w-full max-w-[500px] mx-auto box-border bg-white flex flex-col h-full overflow-hidden shadow-sm"
               style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
             >
             {/* Header Halaman Komentar Layar Penuh */}
-            <header className="px-3.5 sm:px-4 py-3 sm:py-3.5 border-b border-neutral-800 bg-black flex items-center justify-between gap-2 sticky top-0 z-10 shrink-0">
+            <header className="px-3.5 sm:px-4 py-3 sm:py-3.5 border-b border-neutral-200 bg-white flex items-center justify-between gap-2 sticky top-0 z-10 shrink-0">
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <button
                   type="button"
                   onClick={() => setActiveCommentItem(null)}
-                  className="p-1.5 -ml-1.5 rounded-full text-neutral-200 hover:bg-neutral-800 transition active:scale-95 shrink-0"
+                  className="p-1.5 -ml-1.5 rounded-full text-neutral-700 hover:bg-[#F0F2F5] transition active:scale-95 shrink-0"
                   aria-label="Kembali"
                 >
                   <ArrowLeft className="w-5 h-5" />
                 </button>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center flex-wrap gap-2">
-                    <h2 className="font-bold text-base text-neutral-100 leading-tight">Komentar</h2>
-                    <span className="px-2 py-0.5 text-xs font-semibold bg-neutral-800 text-neutral-300 rounded-full shrink-0">
+                    <h2 className="font-bold text-base text-neutral-900 leading-tight">Komentar</h2>
+                    <span className="px-2 py-0.5 text-xs font-semibold bg-[#F0F2F5] text-neutral-700 rounded-full shrink-0">
                       {activeCommentItem.comments?.length || 0}
                     </span>
                   </div>
-                  <p className="text-xs text-neutral-400 truncate">Kabar oleh @{activeCommentItem.user}</p>
+                  <p className="text-xs text-neutral-500 truncate">Kabar oleh @{activeCommentItem.user}</p>
                 </div>
               </div>
             </header>
 
             {/* Ringkasan Singkat Postingan yang Sedang Dikomentari */}
-            <div className="px-3.5 sm:px-4 py-2.5 bg-neutral-950 border-b border-neutral-800 flex items-center gap-3 shrink-0">
+            <div className="px-3.5 sm:px-4 py-2.5 bg-[#F0F2F5] border-b border-neutral-200 flex items-center gap-3 shrink-0">
               {activeCommentItem.img && activeCommentItem.img.trim() ? (
-                <div className="w-10 h-10 rounded-lg overflow-hidden bg-neutral-900 shrink-0 border border-neutral-800">
+                <div className="w-10 h-10 rounded-lg overflow-hidden bg-neutral-200 shrink-0 border border-neutral-300">
                   {activeCommentItem.mediaType === "video" ? (
                     <video src={activeCommentItem.img} className="w-full h-full object-cover" />
                   ) : (
@@ -6868,22 +6868,22 @@ export default function KarebaFeedFinal() {
                   )}
                 </div>
               ) : (
-                <div className="w-10 h-10 rounded-lg bg-emerald-950/70 flex items-center justify-center shrink-0 border border-emerald-700/60">
-                  <PenLine className="w-4 h-4 text-emerald-400" />
+                <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0 border border-emerald-200">
+                  <PenLine className="w-4 h-4 text-[#00632B]" />
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-semibold text-neutral-100 truncate">
+                <p className="text-xs font-semibold text-neutral-900 truncate">
                   {activeCommentItem.name || `@${activeCommentItem.user}`}
                 </p>
-                <p className="text-xs text-neutral-400 truncate mt-0.5">
+                <p className="text-xs text-neutral-600 truncate mt-0.5">
                   {activeCommentItem.text}
                 </p>
               </div>
             </div>
 
             {/* List komentar Layar Penuh (berulir/bersarang di bawah komentar induk) */}
-            <div className="p-3.5 sm:p-4 overflow-y-auto space-y-3.5 flex-1 bg-black">
+            <div className="p-3.5 sm:p-4 overflow-y-auto space-y-3.5 flex-1 bg-[#F0F2F5]">
               {activeCommentThreads.length > 0 ? (
                 activeCommentThreads.map(({ comment: c, replies }) => {
                   const isCommentAuthor = Boolean(currentUser && c.user === userName);
@@ -6894,20 +6894,20 @@ export default function KarebaFeedFinal() {
                   return (
                     <div key={c.id} className="space-y-2">
                       {/* Komentar Induk */}
-                      <div className="flex items-start gap-2.5 bg-neutral-950 p-3.5 rounded-xl border border-neutral-800 shadow-2xs">
+                      <div className="flex items-start gap-2.5 bg-white p-3.5 rounded-xl border border-neutral-200 shadow-2xs">
                         <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#00632B] to-[#004f22] border-2 border-[#E5A000] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs select-none">
                           {c.user?.[0] ? c.user[0].toUpperCase() : "W"}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center flex-wrap justify-between gap-1.5 min-w-0">
-                            <span className="text-xs font-bold text-neutral-100 truncate max-w-full">
+                            <span className="text-xs font-bold text-neutral-900 truncate max-w-full">
                               {c.user}
                             </span>
-                            <span className="text-[10px] text-neutral-400 shrink-0 whitespace-nowrap">
+                            <span className="text-[10px] text-neutral-500 shrink-0 whitespace-nowrap">
                               {c.time}
                             </span>
                           </div>
-                          <p className="text-xs text-neutral-200 mt-1 leading-relaxed whitespace-pre-wrap break-words">
+                          <p className="text-xs text-neutral-800 mt-1 leading-relaxed whitespace-pre-wrap break-words">
                             {renderCommentWithMentions(c.text)}
                           </p>
 
@@ -6934,7 +6934,7 @@ export default function KarebaFeedFinal() {
 
                       {/* Daftar Balasan Menjorok di Bawah Komentar Induk */}
                       {replies.length > 0 && (
-                        <div className="ml-6 sm:ml-8 pl-3 border-l-2 border-emerald-700/45 space-y-2">
+                        <div className="ml-6 sm:ml-8 pl-3 border-l-2 border-emerald-500/40 space-y-2">
                           {replies.map((reply) => {
                             const isReplyAuthor = Boolean(currentUser && reply.user === userName);
                             const canDeleteReply = isReplyAuthor || isPostOwner;
@@ -6942,27 +6942,27 @@ export default function KarebaFeedFinal() {
                             return (
                               <div
                                 key={reply.id}
-                                className="flex items-start gap-2 bg-neutral-950/90 p-2.5 sm:p-3 rounded-xl border border-neutral-800/80 shadow-2xs"
+                                className="flex items-start gap-2 bg-white p-2.5 sm:p-3 rounded-xl border border-neutral-200 shadow-2xs"
                               >
                                 <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#00632B] to-[#004f22] border border-[#E5A000] text-white text-[10px] font-bold flex items-center justify-center shrink-0 select-none mt-0.5">
                                   {reply.user?.[0] ? reply.user[0].toUpperCase() : "W"}
                                 </div>
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center flex-wrap justify-between gap-1.5 min-w-0">
-                                    <span className="text-xs font-bold text-neutral-100 truncate max-w-full">
+                                    <span className="text-xs font-bold text-neutral-900 truncate max-w-full">
                                       {reply.user}
                                     </span>
-                                    <span className="text-[10px] text-neutral-400 shrink-0 whitespace-nowrap">
+                                    <span className="text-[10px] text-neutral-500 shrink-0 whitespace-nowrap">
                                       {reply.time}
                                     </span>
                                   </div>
-                                  <p className="text-xs text-neutral-200 mt-1 leading-relaxed whitespace-pre-wrap break-words">
+                                  <p className="text-xs text-neutral-800 mt-1 leading-relaxed whitespace-pre-wrap break-words">
                                     {reply.replyToUser &&
                                       !(reply.text || "")
                                         .trim()
                                         .toLowerCase()
                                         .startsWith(`@${reply.replyToUser.trim().replace(/^@+/, "").toLowerCase()}`) && (
-                                        <span className="font-extrabold text-emerald-400 mr-1">
+                                        <span className="font-extrabold text-[#00632B] mr-1">
                                           @{reply.replyToUser.trim().replace(/^@+/, "")}
                                         </span>
                                       )}
@@ -6997,11 +6997,11 @@ export default function KarebaFeedFinal() {
                   );
                 })
               ) : (
-                <div className="py-20 flex flex-col items-center justify-center text-center text-neutral-400">
-                  <div className="w-12 h-12 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-neutral-400 mb-3">
+                <div className="py-20 flex flex-col items-center justify-center text-center text-neutral-500">
+                  <div className="w-12 h-12 rounded-full bg-white border border-neutral-200 flex items-center justify-center text-neutral-500 mb-3 shadow-2xs">
                     <MessageSquare className="w-6 h-6" />
                   </div>
-                  <p className="text-sm font-medium text-neutral-300">Belum ada komentar</p>
+                  <p className="text-sm font-medium text-neutral-700">Belum ada komentar</p>
                   <p className="text-xs text-neutral-500 mt-1">Jadilah yang pertama memberikan tanggapan!</p>
                 </div>
               )}
@@ -7009,7 +7009,7 @@ export default function KarebaFeedFinal() {
 
             {/* Input komentar baru di bagian bawah layar penuh */}
             {!currentUser ? (
-              <div className="px-3 py-3 sm:p-4 border-t border-neutral-800 bg-black shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              <div className="px-3 py-3 sm:p-4 border-t border-neutral-200 bg-white shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 <button
                   id="guest-comment-login-btn"
                   type="button"
@@ -7018,9 +7018,9 @@ export default function KarebaFeedFinal() {
                     setLoginRedirectMessage("Masuk dengan Akun Google terlebih dahulu untuk menulis dan membalas komentar.");
                     setIsLoginModalOpen(true);
                   }}
-                  className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-left transition cursor-pointer"
+                  className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-[#F0F2F5] hover:bg-neutral-200 border border-neutral-200 text-left transition cursor-pointer"
                 >
-                  <span className="text-xs sm:text-sm text-neutral-400 font-medium truncate">
+                  <span className="text-xs sm:text-sm text-neutral-600 font-medium truncate">
                     Masuk dengan Google untuk berkomentar...
                   </span>
                   <span className="px-3 py-1 bg-[#00632B] text-white text-xs font-bold rounded-full shrink-0 flex items-center gap-1.5">
@@ -7030,25 +7030,25 @@ export default function KarebaFeedFinal() {
                 </button>
               </div>
             ) : currentBanStatus.isBanned ? (
-              <div className="p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-rose-800/60 bg-rose-950/60 flex items-center flex-wrap justify-between gap-2.5 shrink-0 text-xs text-rose-200">
+              <div className="p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-rose-200 bg-rose-50 flex items-center flex-wrap justify-between gap-2.5 shrink-0 text-xs text-rose-800">
                 <span className="font-semibold flex-1 min-w-[160px]">
                   Tabe' akun Anda telah ditangguhkan karena melanggar aturan komunitas.
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsHelpOpen(true)}
-                  className="px-2.5 py-1 bg-rose-700 hover:bg-rose-600 text-white font-bold rounded-lg transition shrink-0 cursor-pointer"
+                  className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg transition shrink-0 cursor-pointer"
                 >
                   Bantuan
                 </button>
               </div>
             ) : (
-              <div className="px-3 py-3 sm:p-4 border-t border-neutral-800 bg-black space-y-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              <div className="px-3 py-3 sm:p-4 border-t border-neutral-200 bg-white space-y-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 {replyingTo && (
-                  <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/50 border border-emerald-700/50 text-xs">
+                  <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-neutral-400 shrink-0">Membalas</span>
-                      <span className="font-extrabold text-emerald-400 truncate">@{replyingTo.user}</span>
+                      <span className="text-neutral-600 shrink-0">Membalas</span>
+                      <span className="font-extrabold text-[#00632B] truncate">@{replyingTo.user}</span>
                     </div>
                     <button
                       type="button"
@@ -7059,7 +7059,7 @@ export default function KarebaFeedFinal() {
                         }
                         setReplyingTo(null);
                       }}
-                      className="p-0.5 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition shrink-0 cursor-pointer"
+                      className="p-0.5 rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-emerald-100 transition shrink-0 cursor-pointer"
                       aria-label="Batal balas komentar"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -7067,8 +7067,8 @@ export default function KarebaFeedFinal() {
                   </div>
                 )}
                 {!checkContentModeration(commentInputText).isClean && (
-                  <div className="text-[11px] text-red-300 bg-red-950/70 border border-red-800/60 px-3 py-1.5 rounded-lg flex items-center gap-1.5 animate-fade-in">
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-red-400" />
+                  <div className="text-[11px] text-red-700 bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg flex items-center gap-1.5 animate-fade-in">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-red-600" />
                     <span>Komentar mengandung kata tidak pantas/jorok. Mohon gunakan bahasa santun.</span>
                   </div>
                 )}
@@ -7093,10 +7093,10 @@ export default function KarebaFeedFinal() {
                       }
                     }}
                     style={{ maxHeight: "82px" }}
-                    className={`flex-1 min-w-[120px] box-border border rounded-2xl px-3.5 py-2 text-sm leading-[22px] text-neutral-100 placeholder-neutral-500 outline-none transition resize-none break-words touch-pan-y ${
+                    className={`flex-1 min-w-[120px] box-border border rounded-2xl px-3.5 py-2 text-sm leading-[22px] text-neutral-900 placeholder-neutral-500 outline-none transition resize-none break-words touch-pan-y ${
                       !checkContentModeration(commentInputText).isClean
-                        ? "bg-red-950/50 border-red-700"
-                        : "bg-neutral-900 border-neutral-700 focus:border-emerald-500 focus:bg-neutral-950"
+                        ? "bg-red-50 border-red-300"
+                        : "bg-[#F0F2F5] border-neutral-200 focus:border-[#00632B] focus:bg-white"
                     }`}
                   />
                   <button
@@ -7120,23 +7120,23 @@ export default function KarebaFeedFinal() {
         {commentToDelete && (
           <div
             id="delete-comment-modal-overlay"
-            className="fixed inset-0 z-[80] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 w-full max-w-[500px] mx-auto box-border animate-fade-in touch-none overscroll-contain select-none"
+            className="fixed inset-0 z-[80] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 w-full max-w-[500px] mx-auto box-border animate-fade-in touch-none overscroll-contain select-none"
             onClick={() => setCommentToDelete(null)}
             onTouchMove={(e) => e.preventDefault()}
             onWheel={(e) => e.preventDefault()}
           >
             <div
-              className="bg-neutral-950 border border-neutral-800 rounded-2xl w-full p-4 sm:p-5 space-y-4 shadow-2xl touch-auto select-auto box-border"
+              className="bg-white border border-neutral-200 rounded-2xl w-full p-4 sm:p-5 space-y-4 shadow-2xl touch-auto select-auto box-border"
               onClick={(e) => e.stopPropagation()}
               onTouchMove={(e) => e.stopPropagation()}
               onWheel={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-bold text-base text-neutral-100">Hapus Komentar</h3>
+                <h3 className="font-bold text-base text-neutral-900">Hapus Komentar</h3>
                 <button
                   type="button"
                   onClick={() => setCommentToDelete(null)}
-                  className="p-1 rounded-full text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800 transition cursor-pointer shrink-0"
+                  className="p-1 rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-[#F0F2F5] transition cursor-pointer shrink-0"
                   aria-label="Tutup"
                 >
                   <X className="w-5 h-5" />
@@ -7144,13 +7144,13 @@ export default function KarebaFeedFinal() {
               </div>
 
               <div className="space-y-2">
-                <p className="text-sm text-neutral-300 leading-relaxed">
+                <p className="text-sm text-neutral-600 leading-relaxed">
                   {commentToDelete.isOtherUser && commentToDelete.user
                     ? `Apakah Anda yakin ingin menghapus komentar dari @${commentToDelete.user.replace(/^@/, "")} di postingan Anda?`
                     : "Apakah Anda yakin ingin menghapus komentar ini?"}
                 </p>
                 {commentToDelete.text && (
-                  <p className="text-xs text-neutral-400 bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 line-clamp-2 italic">
+                  <p className="text-xs text-neutral-600 bg-[#F0F2F5] border border-neutral-200 rounded-xl px-3 py-2 line-clamp-2 italic">
                     &ldquo;{commentToDelete.text}&rdquo;
                   </p>
                 )}
@@ -7161,7 +7161,7 @@ export default function KarebaFeedFinal() {
                   id="cancel-delete-comment-btn"
                   type="button"
                   onClick={() => setCommentToDelete(null)}
-                  className="flex-1 min-w-[100px] py-2 text-xs font-semibold text-neutral-200 bg-neutral-800 hover:bg-neutral-700 rounded-xl transition cursor-pointer"
+                  className="flex-1 min-w-[100px] py-2 text-xs font-semibold text-neutral-800 bg-[#F0F2F5] hover:bg-neutral-200 rounded-xl transition cursor-pointer"
                 >
                   Batal
                 </button>
@@ -7187,26 +7187,26 @@ export default function KarebaFeedFinal() {
         {isInboxOpen && (
           <div
             id="comment-inbox-modal"
-            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-2xs flex items-end sm:items-center justify-center sm:p-4 animate-fade-in"
+            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-2xs flex items-end sm:items-center justify-center sm:p-4 animate-fade-in"
             onClick={() => setIsInboxOpen(false)}
           >
             <div
-              className="w-full max-w-[500px] mx-auto box-border bg-neutral-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-neutral-800 flex flex-col max-h-[85vh] overflow-hidden animate-slide-up pb-[env(safe-area-inset-bottom,0px)]"
+              className="w-full max-w-[500px] mx-auto box-border bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-neutral-200 flex flex-col max-h-[85vh] overflow-hidden animate-slide-up pb-[env(safe-area-inset-bottom,0px)]"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header Kotak Surat */}
-              <div className="px-3.5 sm:px-4 py-3.5 border-b border-neutral-800 flex items-center flex-wrap justify-between gap-2 bg-neutral-950 shrink-0">
+              <div className="px-3.5 sm:px-4 py-3.5 border-b border-neutral-200 flex items-center flex-wrap justify-between gap-2 bg-white shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div className="w-9 h-9 rounded-full bg-emerald-950/70 border border-emerald-700/60 text-emerald-400 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-emerald-50 border border-emerald-200 text-[#00632B] flex items-center justify-center shrink-0">
                     <Mail className="w-4 h-4" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center flex-wrap gap-2">
-                      <h2 className="font-bold text-base text-neutral-100 leading-tight truncate">
+                      <h2 className="font-bold text-base text-neutral-900 leading-tight truncate">
                         Komentar Masuk
                       </h2>
                       {isAdminApprovalActive && pendingApprovalPosts.length > 0 && (
-                        <span className="px-2 py-0.5 text-[11px] font-bold bg-amber-400 text-black rounded-full shrink-0">
+                        <span className="px-2 py-0.5 text-[11px] font-bold bg-amber-400 text-neutral-950 rounded-full shrink-0">
                           {pendingApprovalPosts.length} Persetujuan
                         </span>
                       )}
@@ -7216,7 +7216,7 @@ export default function KarebaFeedFinal() {
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-neutral-400 truncate">
+                    <p className="text-[11px] text-neutral-500 truncate">
                       {isAdminApprovalActive
                         ? "Antrean persetujuan admin, tanggapan warga & balasan nama"
                         : "Tanggapan warga pada kabarmu & balasan nama"}
@@ -7230,7 +7230,7 @@ export default function KarebaFeedFinal() {
                       id="mark-all-inbox-read-btn"
                       type="button"
                       onClick={() => markNotifsAsRead(incomingCommentNotifications.map((n) => n.id))}
-                      className="text-[11px] font-bold text-emerald-400 hover:bg-emerald-950/60 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
+                      className="text-[11px] font-bold text-[#00632B] hover:bg-emerald-50 px-2.5 py-1.5 rounded-lg transition cursor-pointer"
                     >
                       Tandai dibaca
                     </button>
@@ -7238,7 +7238,7 @@ export default function KarebaFeedFinal() {
                   <button
                     type="button"
                     onClick={() => setIsInboxOpen(false)}
-                    className="p-1.5 rounded-full text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800 transition cursor-pointer"
+                    className="p-1.5 rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-[#F0F2F5] transition cursor-pointer"
                     aria-label="Tutup"
                   >
                     <X className="w-5 h-5" />
@@ -7247,24 +7247,24 @@ export default function KarebaFeedFinal() {
               </div>
 
               {/* Isi Daftar Persetujuan Admin & Komentar Masuk */}
-              <div className="flex-1 overflow-y-auto divide-y divide-neutral-800 bg-black">
+              <div className="flex-1 overflow-y-auto divide-y divide-neutral-200 bg-[#F0F2F5]">
                 {isAdminApprovalActive && Boolean(currentUser) && (
-                  <div id="admin-approval-inbox-section" className="p-3.5 bg-neutral-950 border-b border-neutral-800">
+                  <div id="admin-approval-inbox-section" className="p-3.5 bg-white border-b border-neutral-200">
                     <div className="flex items-center justify-between gap-2 mb-2.5">
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 flex items-center justify-center shrink-0">
+                        <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
                           <ShieldCheck className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                          <p className="text-xs font-bold text-amber-800 flex items-center gap-1.5">
                             <span>Persetujuan Kabar Warga</span>
                             {pendingApprovalPosts.length > 0 && (
-                              <span className="px-1.5 py-0.5 text-[10px] font-extrabold bg-amber-400 text-black rounded-full leading-none">
+                              <span className="px-1.5 py-0.5 text-[10px] font-extrabold bg-amber-400 text-neutral-950 rounded-full leading-none">
                                 {pendingApprovalPosts.length}
                               </span>
                             )}
                           </p>
-                          <p className="text-[10px] text-neutral-400 truncate">
+                          <p className="text-[10px] text-neutral-500 truncate">
                             Mode persetujuan admin sedang aktif di Dasbor
                           </p>
                         </div>
@@ -7281,15 +7281,15 @@ export default function KarebaFeedFinal() {
                           }
                           setViewMode("admin");
                         }}
-                        className="px-2.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-[11px] font-bold text-neutral-200 transition cursor-pointer shrink-0"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#F0F2F5] hover:bg-neutral-200 border border-neutral-200 text-[11px] font-bold text-neutral-800 transition cursor-pointer shrink-0"
                       >
                         Buka Dasbor
                       </button>
                     </div>
 
                     {pendingApprovalPosts.length === 0 ? (
-                      <div className="px-3 py-2 rounded-xl bg-neutral-900/70 border border-neutral-800 text-[11px] text-neutral-400 flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <div className="px-3 py-2 rounded-xl bg-[#F0F2F5] border border-neutral-200 text-[11px] text-neutral-600 flex items-center gap-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#00632B] shrink-0" />
                         <span>Tidak ada kabar berita yang menunggu persetujuan saat ini.</span>
                       </div>
                     ) : (
@@ -7300,35 +7300,35 @@ export default function KarebaFeedFinal() {
                           return (
                             <div
                               key={`pending-${post.id}`}
-                              className="p-3 rounded-2xl bg-amber-950/20 border border-amber-500/35 space-y-2.5"
+                              className="p-3 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5"
                             >
                               <div className="flex items-start gap-2.5">
-                                <div className="w-8 h-8 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold flex items-center justify-center shrink-0">
+                                <div className="w-8 h-8 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold flex items-center justify-center shrink-0">
                                   {(authorHandle[0] || "W").toUpperCase()}
                                 </div>
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center flex-wrap gap-1.5">
-                                    <span className="text-xs font-bold text-neutral-100">@{authorHandle}</span>
-                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-500/30">
+                                    <span className="text-xs font-bold text-neutral-900">@{authorHandle}</span>
+                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold border border-amber-300">
                                       <Clock className="w-2.5 h-2.5" />
                                       Menunggu ACC
                                     </span>
                                   </div>
-                                  <p className="text-[10px] text-neutral-400 mt-0.5 truncate">
+                                  <p className="text-[10px] text-neutral-500 mt-0.5 truncate">
                                     {post.location || "Kawasan Sekitar"} • {post.time || "Baru saja"}
                                   </p>
-                                  <p className="text-xs text-neutral-200 mt-1.5 line-clamp-3 leading-relaxed">
+                                  <p className="text-xs text-neutral-800 mt-1.5 line-clamp-3 leading-relaxed">
                                     {post.text || "Kabar warga baru"}
                                   </p>
                                 </div>
 
                                 {post.img && post.img.trim() && (
-                                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-neutral-900 border border-neutral-800 shrink-0">
+                                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-neutral-200 border border-neutral-300 shrink-0">
                                     {post.mediaType === "video" ? (
                                       post.thumbnail ? (
                                         <img src={post.thumbnail} alt="" className="w-full h-full object-cover" />
                                       ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-emerald-400">
+                                        <div className="w-full h-full flex items-center justify-center text-[#00632B]">
                                           <Video className="w-4 h-4" />
                                         </div>
                                       )
@@ -7339,12 +7339,12 @@ export default function KarebaFeedFinal() {
                                 )}
                               </div>
 
-                              <div className="flex items-center justify-end gap-2 pt-1.5 border-t border-amber-500/20">
+                              <div className="flex items-center justify-end gap-2 pt-1.5 border-t border-amber-200">
                                 <button
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => handleQuickRejectPost(post)}
-                                  className="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-xs font-bold transition cursor-pointer flex items-center gap-1 disabled:opacity-50"
+                                  className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition cursor-pointer flex items-center gap-1 disabled:opacity-50"
                                 >
                                   <XCircle className="w-3.5 h-3.5" />
                                   <span>Tolak</span>
@@ -7353,7 +7353,7 @@ export default function KarebaFeedFinal() {
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => handleQuickApprovePost(post)}
-                                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer flex items-center gap-1 shadow-xs disabled:opacity-50"
+                                  className="px-3 py-1.5 rounded-lg bg-[#00632B] hover:bg-[#004f22] text-white text-xs font-bold transition cursor-pointer flex items-center gap-1 shadow-xs disabled:opacity-50"
                                 >
                                   <CheckCircle2 className="w-3.5 h-3.5" />
                                   <span>{isBusy ? "Memproses..." : "Loloskan"}</span>
@@ -7368,14 +7368,14 @@ export default function KarebaFeedFinal() {
                 )}
 
                 {!currentUser ? (
-                  <div className="py-14 px-6 flex flex-col items-center justify-center text-center">
-                    <div className="w-12 h-12 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-neutral-400 mb-3">
+                  <div className="py-14 px-6 flex flex-col items-center justify-center text-center bg-white">
+                    <div className="w-12 h-12 rounded-full bg-[#F0F2F5] border border-neutral-200 flex items-center justify-center text-neutral-500 mb-3">
                       <Mail className="w-6 h-6" />
                     </div>
-                    <p className="text-sm font-bold text-neutral-200">
+                    <p className="text-sm font-bold text-neutral-900">
                       Masuk untuk melihat pesan komentar
                     </p>
-                    <p className="text-xs text-neutral-400 mt-1 max-w-[260px] leading-relaxed">
+                    <p className="text-xs text-neutral-600 mt-1 max-w-[260px] leading-relaxed">
                       Notifikasi komentar baru pada kabar Anda dan balasan @nama akan tampil di sini.
                     </p>
                     <button
@@ -7393,15 +7393,15 @@ export default function KarebaFeedFinal() {
                   </div>
                 ) : incomingCommentNotifications.length === 0 ? (
                   isAdminApprovalActive && pendingApprovalPosts.length > 0 ? (
-                    <div className="py-6 px-4 text-center text-xs text-neutral-500">
+                    <div className="py-6 px-4 text-center text-xs text-neutral-500 bg-white">
                       Belum ada komentar masuk lainnya.
                     </div>
                   ) : (
-                    <div className="py-16 px-6 flex flex-col items-center justify-center text-center">
-                      <div className="w-12 h-12 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-neutral-400 mb-3">
+                    <div className="py-16 px-6 flex flex-col items-center justify-center text-center bg-white">
+                      <div className="w-12 h-12 rounded-full bg-[#F0F2F5] border border-neutral-200 flex items-center justify-center text-neutral-500 mb-3">
                         <Mail className="w-6 h-6" />
                       </div>
-                      <p className="text-sm font-semibold text-neutral-300">
+                      <p className="text-sm font-semibold text-neutral-800">
                         Belum ada komentar masuk
                       </p>
                       <p className="text-xs text-neutral-500 mt-1 max-w-[260px] leading-relaxed">
@@ -7423,8 +7423,8 @@ export default function KarebaFeedFinal() {
                         }}
                         className={`w-full px-4 py-3 text-left flex items-start gap-3 transition cursor-pointer ${
                           isUnread
-                            ? "bg-emerald-950/40 hover:bg-emerald-950/60"
-                            : "bg-neutral-950 hover:bg-neutral-900"
+                            ? "bg-emerald-50/70 hover:bg-emerald-50"
+                            : "bg-white hover:bg-[#F0F2F5]"
                         }`}
                       >
                         <div className="relative shrink-0 mt-0.5">
@@ -7432,33 +7432,33 @@ export default function KarebaFeedFinal() {
                             {(notif.commentUser.replace(/^@/, "")[0] || "W").toUpperCase()}
                           </div>
                           {isUnread && (
-                            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-600 border-2 border-neutral-950" />
+                            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-600 border-2 border-white" />
                           )}
                         </div>
 
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center flex-wrap justify-between gap-x-2 gap-y-0.5">
-                            <p className="text-xs text-neutral-200 break-words">
-                              <span className="font-bold text-neutral-100">@{notif.commentUser.replace(/^@/, "")}</span>{" "}
-                              <span className="text-neutral-400">
+                            <p className="text-xs text-neutral-700 break-words">
+                              <span className="font-bold text-neutral-900">@{notif.commentUser.replace(/^@/, "")}</span>{" "}
+                              <span className="text-neutral-500">
                                 {notif.type === "post_comment" ? "mengomentari kabarmu" : "membalas kamu"}
                               </span>
                             </p>
-                            <span className="text-[10px] text-neutral-400 shrink-0">
+                            <span className="text-[10px] text-neutral-500 shrink-0">
                               {notif.commentTime}
                             </span>
                           </div>
 
-                          <p className="text-xs font-medium text-neutral-200 mt-1 line-clamp-2 leading-relaxed">
+                          <p className="text-xs font-medium text-neutral-800 mt-1 line-clamp-2 leading-relaxed">
                             "{renderCommentWithMentions(notif.commentText)}"
                           </p>
-                          <p className="text-[11px] text-neutral-400 truncate mt-1">
+                          <p className="text-[11px] text-neutral-500 truncate mt-1">
                             Pada: {notif.postPreview}
                           </p>
                         </div>
 
                         {notif.postImg && notif.postImg.trim() && (
-                          <div className="w-11 h-11 rounded-lg overflow-hidden bg-neutral-900 border border-neutral-800 shrink-0 self-center">
+                          <div className="w-11 h-11 rounded-lg overflow-hidden bg-neutral-200 border border-neutral-300 shrink-0 self-center">
                             {notif.postMediaType === "video" ? (
                               notif.postThumbnail ? (
                                 <img src={notif.postThumbnail} alt="" className="w-full h-full object-cover" />
@@ -7610,49 +7610,49 @@ export default function KarebaFeedFinal() {
 
         {/* MODAL PERINGATAN BATAS DURASI (30 DETIK) ATAU UKURAN VIDEO (20 MB) */}
         {videoDurationAlert?.isOpen && (
-          <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-in fade-in duration-200">
-            <div className="w-full max-w-[500px] mx-auto box-border bg-neutral-950 rounded-3xl p-4 sm:p-5 shadow-2xl border border-neutral-800 text-center space-y-4 max-h-[90dvh] overflow-y-auto">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-950/60 text-amber-400 flex items-center justify-center border border-amber-700/50 shadow-xs">
-                <Clock className="w-7 h-7 text-amber-400" />
+          <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
+            <div className="w-full max-w-[500px] mx-auto box-border bg-white rounded-3xl p-4 sm:p-5 shadow-2xl border border-neutral-200 text-center space-y-4 max-h-[90dvh] overflow-y-auto">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-200 shadow-xs">
+                <Clock className="w-7 h-7 text-amber-600" />
               </div>
 
               <div className="space-y-1.5">
-                <h3 className="text-base font-extrabold text-neutral-100">
+                <h3 className="text-base font-extrabold text-neutral-900">
                   {videoDurationAlert.reason === "size"
                     ? "Ukuran Video Terlalu Besar"
                     : "Durasi Video Terlalu Panjang"}
                 </h3>
                 {videoDurationAlert.reason === "size" ? (
-                  <p className="text-xs text-neutral-300 leading-relaxed">
+                  <p className="text-xs text-neutral-600 leading-relaxed">
                     Video yang Anda pilih berukuran{" "}
-                    <span className="font-bold text-amber-400 font-mono">
+                    <span className="font-bold text-amber-600 font-mono">
                       {((videoDurationAlert.fileSizeBytes || 0) / (1024 * 1024)).toFixed(1)} MB
                     </span>
                     . Batas ukuran maksimal video di Kareba&apos;Ta adalah{" "}
-                    <span className="font-bold text-emerald-400">{MAX_VIDEO_FILE_SIZE_MB} MB</span>.
+                    <span className="font-bold text-[#00632B]">{MAX_VIDEO_FILE_SIZE_MB} MB</span>.
                   </p>
                 ) : (
-                  <p className="text-xs text-neutral-300 leading-relaxed">
+                  <p className="text-xs text-neutral-600 leading-relaxed">
                     Video yang Anda pilih berdurasi{" "}
-                    <span className="font-bold text-amber-400 font-mono">
+                    <span className="font-bold text-amber-600 font-mono">
                       {formatDuration(videoDurationAlert.duration || 0)}
                     </span>
                     . Batas durasi maksimal di Kareba&apos;Ta adalah{" "}
-                    <span className="font-bold text-emerald-400">{MAX_VIDEO_DURATION_SECONDS} detik</span>.
+                    <span className="font-bold text-[#00632B]">{MAX_VIDEO_DURATION_SECONDS} detik</span>.
                   </p>
                 )}
               </div>
 
-              <div className="bg-neutral-900 rounded-2xl p-3 border border-neutral-800 text-left space-y-1.5">
-                <p className="text-[11px] font-bold text-neutral-100 flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <div className="bg-[#F0F2F5] rounded-2xl p-3 border border-neutral-200 text-left space-y-1.5">
+                <p className="text-[11px] font-bold text-neutral-900 flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#00632B] shrink-0" />
                   <span>
                     {videoDurationAlert.reason === "size"
                       ? `Kenapa dibatasi ${MAX_VIDEO_FILE_SIZE_MB} MB?`
                       : `Kenapa dibatasi ${MAX_VIDEO_DURATION_SECONDS} detik?`}
                   </span>
                 </p>
-                <p className="text-[11px] text-neutral-400 leading-normal">
+                <p className="text-[11px] text-neutral-600 leading-normal">
                   Agar kabar warga tetap padat dan jelas, cepat diunggah di HP, serta hemat kuota dan tidak membuat warga lain buffering saat menonton di beranda.
                 </p>
               </div>
@@ -7675,7 +7675,7 @@ export default function KarebaFeedFinal() {
                 <button
                   type="button"
                   onClick={() => setVideoDurationAlert(null)}
-                  className="w-full py-2 px-4 text-neutral-400 hover:text-neutral-200 text-xs font-semibold rounded-xl hover:bg-neutral-800 transition cursor-pointer"
+                  className="w-full py-2 px-4 text-neutral-700 hover:text-neutral-900 text-xs font-semibold rounded-xl bg-[#F0F2F5] hover:bg-neutral-200 transition cursor-pointer"
                 >
                   Tutup &amp; Potong di Galeri HP
                 </button>
@@ -7688,29 +7688,29 @@ export default function KarebaFeedFinal() {
         {isMediaChoiceModalOpen && (
           <div
             id="media-choice-bottom-sheet"
-            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 w-full max-w-[500px] mx-auto box-border animate-fade-in select-none"
+            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 w-full max-w-[500px] mx-auto box-border animate-fade-in select-none"
             onClick={() => setIsMediaChoiceModalOpen(false)}
           >
             <div
-              className="w-full box-border bg-neutral-950 rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl border border-neutral-800 animate-slide-up space-y-4 max-h-[90dvh] overflow-y-auto"
+              className="w-full box-border bg-white rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl border border-neutral-200 animate-slide-up space-y-4 max-h-[90dvh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Garis Handle Tarik */}
-              <div className="w-10 h-1 bg-neutral-700 rounded-full mx-auto sm:hidden" />
+              <div className="w-10 h-1 bg-neutral-300 rounded-full mx-auto sm:hidden" />
 
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-800">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-200">
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-extrabold text-base text-neutral-100">
+                  <h3 className="font-extrabold text-base text-neutral-900">
                     Bagikan Kabar Warga
                   </h3>
-                  <p className="text-xs text-neutral-400 mt-0.5">
+                  <p className="text-xs text-neutral-500 mt-0.5">
                     Pilih kamera, foto galeri (maks. 5 foto), atau unggah video
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsMediaChoiceModalOpen(false)}
-                  className="p-1 rounded-full text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800 transition shrink-0"
+                  className="p-1 rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-[#F0F2F5] transition shrink-0"
                   aria-label="Tutup"
                 >
                   <X className="w-5 h-5" />
@@ -7727,14 +7727,14 @@ export default function KarebaFeedFinal() {
                     setIsMediaChoiceModalOpen(false);
                     openCamera();
                   }}
-                  className="flex-1 min-w-[84px] flex flex-col items-center justify-center p-3 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 rounded-2xl gap-2 transition active:scale-95 cursor-pointer group"
+                  className="flex-1 min-w-[84px] flex flex-col items-center justify-center p-3 bg-[#F0F2F5] hover:bg-neutral-200 border border-neutral-200 rounded-2xl gap-2 transition active:scale-95 cursor-pointer group"
                 >
-                  <div className="w-11 h-11 rounded-full bg-neutral-800 text-white border border-neutral-700 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                  <div className="w-11 h-11 rounded-full bg-white text-[#00632B] border border-neutral-200 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
                     <CameraIcon className="w-5 h-5" strokeWidth={2.2} />
                   </div>
                   <div className="text-center">
-                    <p className="font-bold text-xs text-neutral-100">Kamera</p>
-                    <p className="text-[9.5px] text-neutral-400 mt-0.5">Foto baru</p>
+                    <p className="font-bold text-xs text-neutral-900">Kamera</p>
+                    <p className="text-[9.5px] text-neutral-500 mt-0.5">Foto baru</p>
                   </div>
                 </button>
 
@@ -7746,14 +7746,14 @@ export default function KarebaFeedFinal() {
                     setIsMediaChoiceModalOpen(false);
                     openCustomGallery();
                   }}
-                  className="flex-1 min-w-[84px] flex flex-col items-center justify-center p-3 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 rounded-2xl gap-2 transition active:scale-95 cursor-pointer group"
+                  className="flex-1 min-w-[84px] flex flex-col items-center justify-center p-3 bg-[#F0F2F5] hover:bg-neutral-200 border border-neutral-200 rounded-2xl gap-2 transition active:scale-95 cursor-pointer group"
                 >
-                  <div className="w-11 h-11 rounded-full bg-neutral-800 text-white border border-neutral-700 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                  <div className="w-11 h-11 rounded-full bg-white text-[#00632B] border border-neutral-200 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
                     <ImageIcon className="w-5 h-5" strokeWidth={2.2} />
                   </div>
                   <div className="text-center">
-                    <p className="font-bold text-xs text-neutral-100">Galeri</p>
-                    <p className="text-[9.5px] text-neutral-400 mt-0.5">Maks. 5 foto</p>
+                    <p className="font-bold text-xs text-neutral-900">Galeri</p>
+                    <p className="text-[9.5px] text-neutral-500 mt-0.5">Maks. 5 foto</p>
                   </div>
                 </button>
 
@@ -7765,14 +7765,14 @@ export default function KarebaFeedFinal() {
                     setIsMediaChoiceModalOpen(false);
                     openVideoPicker();
                   }}
-                  className="flex-1 min-w-[84px] flex flex-col items-center justify-center p-3 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 rounded-2xl gap-2 transition active:scale-95 cursor-pointer group"
+                  className="flex-1 min-w-[84px] flex flex-col items-center justify-center p-3 bg-[#F0F2F5] hover:bg-neutral-200 border border-neutral-200 rounded-2xl gap-2 transition active:scale-95 cursor-pointer group"
                 >
-                  <div className="w-11 h-11 rounded-full bg-neutral-800 text-white border border-neutral-700 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                  <div className="w-11 h-11 rounded-full bg-white text-[#00632B] border border-neutral-200 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
                     <Video className="w-5 h-5" strokeWidth={2.2} />
                   </div>
                   <div className="text-center">
-                    <p className="font-bold text-xs text-neutral-100">Video</p>
-                    <p className="text-[9.5px] text-neutral-400 mt-0.5">Maks. 30 detik</p>
+                    <p className="font-bold text-xs text-neutral-900">Video</p>
+                    <p className="text-[9.5px] text-neutral-500 mt-0.5">Maks. 30 detik</p>
                   </div>
                 </button>
               </div>
@@ -7780,7 +7780,7 @@ export default function KarebaFeedFinal() {
               <button
                 type="button"
                 onClick={() => setIsMediaChoiceModalOpen(false)}
-                className="w-full py-2.5 text-center text-xs font-semibold text-neutral-400 hover:text-neutral-200 rounded-xl hover:bg-neutral-800 transition cursor-pointer"
+                className="w-full py-2.5 text-center text-xs font-semibold text-neutral-700 hover:text-neutral-900 rounded-xl bg-[#F0F2F5] hover:bg-neutral-200 transition cursor-pointer"
               >
                 Batal
               </button>
@@ -7792,37 +7792,37 @@ export default function KarebaFeedFinal() {
         {isTextPostModalOpen && (
           <div
             id="text-post-modal"
-            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 w-full max-w-[500px] mx-auto box-border animate-fade-in"
+            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 w-full max-w-[500px] mx-auto box-border animate-fade-in"
             onClick={() => {
               if (!isPublishingTextPost) setIsTextPostModalOpen(false);
             }}
           >
             <div
-              className="w-full box-border bg-neutral-950 rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl border border-neutral-800 animate-slide-up space-y-4 max-h-[90vh] overflow-y-auto"
+              className="w-full box-border bg-white rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl border border-neutral-200 animate-slide-up space-y-4 max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Garis Handle Tarik */}
-              <div className="w-10 h-1 bg-neutral-700 rounded-full mx-auto sm:hidden" />
+              <div className="w-10 h-1 bg-neutral-300 rounded-full mx-auto sm:hidden" />
 
               {/* Header Papan Tulis Kabar */}
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-800 select-none">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-200 select-none">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <div className="w-9 h-9 rounded-full bg-[#00632B] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
                     {initial}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-extrabold text-sm text-neutral-100">
+                    <h3 className="font-extrabold text-sm text-neutral-900">
                       Tulis Kabar Warga
                     </h3>
-                    <p className="text-[11px] text-neutral-400 truncate">
-                      Sebagai <span className="font-bold text-emerald-400">@{userName}</span>
+                    <p className="text-[11px] text-neutral-500 truncate">
+                      Sebagai <span className="font-bold text-[#00632B]">@{userName}</span>
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsTextPostModalOpen(false)}
-                  className="p-1.5 rounded-full text-neutral-400 hover:text-neutral-200 hover:bg-neutral-800 transition shrink-0"
+                  className="p-1.5 rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-[#F0F2F5] transition shrink-0"
                   aria-label="Tutup"
                 >
                   <X className="w-5 h-5" />
@@ -7830,25 +7830,25 @@ export default function KarebaFeedFinal() {
               </div>
 
               {/* Pedoman Komunitas Santun Ringkas */}
-              <div className="bg-emerald-950/40 border border-emerald-800/50 rounded-xl p-2.5 text-xs text-emerald-200 flex items-start gap-2 select-none">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-xs text-neutral-700 flex items-start gap-2 select-none">
+                <ShieldCheck className="w-4 h-4 text-[#00632B] shrink-0 mt-0.5" />
                 <div className="text-[11px] leading-relaxed min-w-0 flex-1">
-                  <span className="font-bold text-white">Bahasa Santun:</span> Gunakan tutur kata yang santun, bebas dari ujaran kebencian, fitnah, kata jorok atau makian.
+                  <span className="font-bold text-[#00632B]">Bahasa Santun:</span> Gunakan tutur kata yang santun, bebas dari ujaran kebencian, fitnah, kata jorok atau makian.
                 </div>
               </div>
 
               {/* Kotak Textarea Papan Teks (Batas 3000 Huruf) */}
-              <div className="bg-neutral-900 rounded-2xl p-3.5 border border-neutral-800 focus-within:border-emerald-500 focus-within:bg-neutral-950 transition space-y-2">
+              <div className="bg-[#F0F2F5] rounded-2xl p-3.5 border border-neutral-200 focus-within:border-[#00632B] focus-within:bg-white transition space-y-2">
                 <div className="flex items-center flex-wrap justify-between gap-1.5 text-xs">
-                  <label htmlFor="text-post-textarea" className="font-bold text-neutral-200 flex items-center gap-1.5">
-                    <PenLine className="w-3.5 h-3.5 text-emerald-400" /> Teks Kabar Warga:
+                  <label htmlFor="text-post-textarea" className="font-bold text-neutral-800 flex items-center gap-1.5">
+                    <PenLine className="w-3.5 h-3.5 text-[#00632B]" /> Teks Kabar Warga:
                   </label>
                   <div className="flex items-center gap-2">
                     <button
                       id="paste-text-post-btn"
                       type="button"
                       onClick={() => handlePasteIntoComposer("text")}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-emerald-400 text-[11px] font-bold transition cursor-pointer active:scale-95"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-neutral-100 border border-neutral-200 text-[#00632B] text-[11px] font-bold transition cursor-pointer active:scale-95"
                       title="Tempel teks yang sudah disalin"
                     >
                       <ClipboardPaste className="w-3.5 h-3.5" />
@@ -7856,8 +7856,8 @@ export default function KarebaFeedFinal() {
                     </button>
                     <span className={`text-[11px] font-mono font-semibold ${
                       textPostContent.trim().length >= 99
-                        ? "text-emerald-400 font-bold"
-                        : "text-amber-400 font-semibold"
+                        ? "text-[#00632B] font-bold"
+                        : "text-amber-600 font-semibold"
                     }`}>
                       {textPostContent.trim().length}/3000 {textPostContent.trim().length >= 99 ? "✓ (Minimal 99 tercapai)" : `(Kurang ${99 - textPostContent.trim().length} huruf)`}
                     </span>
@@ -7870,7 +7870,7 @@ export default function KarebaFeedFinal() {
                   rows={5}
                   onChange={(e) => setTextPostContent(e.target.value.slice(0, 3000))}
                   placeholder="Ketik kabar atau informasi warga sekitar hari ini (maks. 3000 huruf)..."
-                  className="bg-transparent w-full min-w-0 outline-none text-base sm:text-sm text-neutral-100 placeholder-neutral-500 resize-none leading-relaxed"
+                  className="bg-transparent w-full min-w-0 outline-none text-base sm:text-sm text-neutral-900 placeholder-neutral-500 resize-none leading-relaxed"
                   autoFocus
                 />
               </div>
@@ -7878,14 +7878,14 @@ export default function KarebaFeedFinal() {
               {/* Lokasi Kabar (Wajib Diisi / Maks 30 Huruf) */}
               <div className={`rounded-xl p-3 border transition space-y-1.5 ${
                 textPostLocation.trim()
-                  ? "bg-neutral-950 border-emerald-500/60"
-                  : "bg-neutral-900 border-neutral-800 focus-within:border-emerald-500 focus-within:bg-neutral-950"
+                  ? "bg-white border-emerald-500/60"
+                  : "bg-[#F0F2F5] border-neutral-200 focus-within:border-[#00632B] focus-within:bg-white"
               }`}>
                 <div className="flex items-center flex-wrap justify-between gap-1.5 text-xs">
-                  <label htmlFor="text-post-loc-input" className="font-bold text-neutral-200 flex items-center gap-1.5">
+                  <label htmlFor="text-post-loc-input" className="font-bold text-neutral-800 flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-amber-500" /> Lokasi Kabar (Wajib):
                   </label>
-                  <span className={`text-[10px] font-medium ${textPostLocation.length >= 30 ? "text-rose-400 font-bold" : textPostLocation.trim() ? "text-emerald-400 font-semibold" : "text-neutral-400"}`}>
+                  <span className={`text-[10px] font-medium ${textPostLocation.length >= 30 ? "text-rose-600 font-bold" : textPostLocation.trim() ? "text-[#00632B] font-semibold" : "text-neutral-500"}`}>
                     {textPostLocation.length}/30 {textPostLocation.trim() ? "✓" : ""}
                   </span>
                 </div>
@@ -7896,7 +7896,7 @@ export default function KarebaFeedFinal() {
                   value={textPostLocation}
                   onChange={(e) => setTextPostLocation(e.target.value.slice(0, 30))}
                   placeholder="Contoh: Danau Tempe, Sengkang..."
-                  className="bg-transparent w-full min-w-0 outline-none text-sm text-neutral-100 placeholder-neutral-500"
+                  className="bg-transparent w-full min-w-0 outline-none text-sm text-neutral-900 placeholder-neutral-500"
                 />
               </div>
 
@@ -7906,7 +7906,7 @@ export default function KarebaFeedFinal() {
                   type="button"
                   onClick={() => setIsTextPostModalOpen(false)}
                   disabled={isPublishingTextPost}
-                  className="flex-1 min-w-[88px] py-3 text-xs font-semibold text-neutral-200 hover:text-white bg-neutral-800 hover:bg-neutral-700 rounded-xl transition cursor-pointer"
+                  className="flex-1 min-w-[88px] py-3 text-xs font-semibold text-neutral-800 hover:text-neutral-900 bg-[#F0F2F5] hover:bg-neutral-200 rounded-xl transition cursor-pointer"
                 >
                   Batal
                 </button>
@@ -7918,7 +7918,7 @@ export default function KarebaFeedFinal() {
                   className={`flex-[2] min-w-[175px] py-3 px-4 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 flex flex-wrap items-center justify-center gap-2 text-center ${
                     textPostContent.trim().length >= 99 && textPostLocation.trim() && !isPublishingTextPost
                       ? "bg-[#00632B] hover:bg-[#004f22] text-white cursor-pointer shadow-md active:scale-[0.99]"
-                      : "bg-neutral-800 text-neutral-500 cursor-not-allowed shadow-none"
+                      : "bg-neutral-200 text-neutral-400 cursor-not-allowed shadow-none"
                   }`}
                 >
                   <Send className="w-4 h-4 shrink-0" />

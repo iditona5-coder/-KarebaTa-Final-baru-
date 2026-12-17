@@ -8,10 +8,10 @@ export interface EmojiReactionOption {
 }
 
 export const EMOJI_REACTIONS: EmojiReactionOption[] = [
-  { type: "❤️", label: "Suka", color: "text-red-500", activeBg: "bg-red-50" },
-  { type: "😆", label: "Lucu", color: "text-amber-500", activeBg: "bg-amber-50" },
-  { type: "🥲", label: "Sedih", color: "text-blue-500", activeBg: "bg-blue-50" },
-  { type: "😱", label: "Kaget", color: "text-orange-500", activeBg: "bg-orange-50" },
+  { type: "❤️", label: "Suka", color: "text-red-600", activeBg: "bg-red-50" },
+  { type: "😆", label: "Lucu", color: "text-amber-600", activeBg: "bg-amber-50" },
+  { type: "🥲", label: "Sedih", color: "text-blue-600", activeBg: "bg-blue-50" },
+  { type: "😱", label: "Kaget", color: "text-orange-600", activeBg: "bg-orange-50" },
   { type: "😡", label: "Geram", color: "text-rose-600", activeBg: "bg-rose-50" },
 ];
 
