@@ -1,9 +1,9 @@
-const CACHE_NAME = 'karebata-v7';
+const CACHE_NAME = 'karebata-v8';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(['/', '/manifest.json?v=7']).catch(() => {});
+      return cache.addAll(['/manifest.json?v=7']).catch(() => {});
     }).then(() => self.skipWaiting())
   );
 });
@@ -18,8 +18,8 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch handler: cache-first khusus file /assets/ ber-hash agar buka ulang jauh lebih cepat,
-// navigasi & /version.json tetap network-first agar pembaruan langsung masuk.
+// Fetch handler: cache-first khusus file /assets/ ber-hash (dengan validasi Content-Type agar tidak pernah
+// menyimpan HTML fallback sebagai JS/CSS saat terjadi deploy baru), navigasi tetap network-first.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
@@ -35,6 +35,13 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const ct = response.headers.get('content-type') || '';
+            if (ct.includes('text/html')) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put('/', copy)).catch(() => {});
+            }
+          }
           return response;
         })
         .catch(async () => {
@@ -47,10 +54,24 @@ self.addEventListener('fetch', (event) => {
 
   if (reqUrl.origin === self.location.origin && reqUrl.pathname.startsWith('/assets/')) {
     event.respondWith(
-      caches.match(event.request).then((cached) => {
-        if (cached) return cached;
+      caches.match(event.request).then(async (cached) => {
+        if (cached) {
+          const cachedCt = cached.headers.get('content-type') || '';
+          if (!cachedCt.includes('text/html')) {
+            return cached;
+          }
+          // Hapus cache rusak jika sempat menyimpan HTML fallback
+          const cache = await caches.open(CACHE_NAME);
+          await cache.delete(event.request);
+        }
         return fetch(event.request).then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
+          const ct = (response && response.headers.get('content-type')) || '';
+          if (
+            response &&
+            response.status === 200 &&
+            response.type === 'basic' &&
+            !ct.includes('text/html')
+          ) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
           }
