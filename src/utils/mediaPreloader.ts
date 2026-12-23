@@ -65,9 +65,9 @@ export function preloadFeedMedia(urls: (string | undefined)[]) {
 
   const validUrls = urls.filter((u): u is string => Boolean(u && typeof u === "string"));
 
-  // Eksekusi preload secara bertahap agar tidak membebani koneksi awal
-  const immediateBatch = validUrls.slice(0, 10);
-  const nextBatch = validUrls.slice(10, 25);
+  // Eksekusi preload secara bertahap agar tidak membebani koneksi awal di HP
+  const immediateBatch = validUrls.slice(0, 4);
+  const nextBatch = validUrls.slice(4, 10);
 
   immediateBatch.forEach((url) => {
     preloadImage(url);
@@ -81,7 +81,7 @@ export function preloadFeedMedia(urls: (string | undefined)[]) {
     } else {
       setTimeout(() => {
         nextBatch.forEach((url) => preloadImage(url));
-      }, 300);
+      }, 800);
     }
   }
 }

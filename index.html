@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#ffffff" />
     <meta name="application-name" content="Kareba'Ta" />
     <meta name="apple-mobile-web-app-title" content="Kareba'Ta" />
-    <link rel="manifest" href="/manifest.json?v=6" />
+    <link rel="manifest" href="/manifest.json?v=7" />
     <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png?v=6" />
     <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png?v=6" />
     <link rel="icon" href="/favicon.ico?v=6" sizes="any" />
@@ -38,7 +38,7 @@
     <div id="root">
       <div style="min-height:100vh;background:#F0F2F5;display:flex;justify-content:center;">
         <div style="width:100%;max-width:500px;min-height:100vh;background:#F0F2F5;font-family:system-ui,-apple-system,sans-serif;">
-          <header style="padding:10px 16px;border-bottom:1px solid #e4e6eb;display:flex;align-items:center;justify-content:space-between;background:#ffffff;">
+          <header style="padding:8px 16px;min-height:52px;box-sizing:border-box;border-bottom:1px solid #e4e6eb;display:flex;align-items:center;justify-content:space-between;background:#ffffff;">
             <div style="display:flex;align-items:center;gap:8px;">
               <svg viewBox="0 0 100 120" fill="none" style="width:30px;height:30px;flex-shrink:0;" aria-hidden="true">
                 <path d="M 50 118 C 47 108 10 70 10 46 A 40 40 0 1 1 90 46 C 90 70 53 108 50 118 Z" fill="#E5A000" />
@@ -54,7 +54,7 @@
               <div style="width:34px;height:34px;border-radius:9999px;background:#f0f2f5;"></div>
             </div>
           </header>
-          <div style="height:26px;background:#ffffff;border-bottom:1px solid #e4e6eb;display:flex;align-items:center;">
+          <div style="height:26px;background:#000000;border-bottom:1px solid #262626;display:flex;align-items:center;">
             <div style="height:100%;padding:0 10px;background:#dc2626;color:#ffffff;font-size:10px;font-weight:900;letter-spacing:0.05em;display:flex;align-items:center;">INFO</div>
           </div>
           <div style="padding:14px 16px;background:#ffffff;border-bottom:1px solid #e4e6eb;margin-bottom:8px;display:flex;align-items:center;gap:12px;">
@@ -82,7 +82,7 @@
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-          navigator.serviceWorker.register('/sw.js?v=6').catch(function () {});
+          navigator.serviceWorker.register('/sw.js?v=7').catch(function () {});
         });
       }
     </script>

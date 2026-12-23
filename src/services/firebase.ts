@@ -71,11 +71,11 @@ try {
   setLogLevel('silent');
 } catch {}
 
-// Inisialisasi Firestore dengan experimentalForceLongPolling agar selalu stabil menembus proxy/container browser preview tanpa batas timeout 10 detik
+// Inisialisasi Firestore dengan auto-detect long-polling agar cepat di jaringan HP dan tetap stabil di balik proxy
 export const db: Firestore = (() => {
   try {
     return initializeFirestore(app, {
-      experimentalForceLongPolling: true,
+      experimentalAutoDetectLongPolling: true,
       localCache: persistentLocalCache({
         tabManager: persistentMultipleTabManager(),
       }),
@@ -84,7 +84,7 @@ export const db: Firestore = (() => {
   } catch (e1) {
     try {
       return initializeFirestore(app, {
-        experimentalForceLongPolling: true,
+        experimentalAutoDetectLongPolling: true,
         localCache: memoryLocalCache(),
         ignoreUndefinedProperties: true,
       });

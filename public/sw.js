@@ -1,9 +1,9 @@
-const CACHE_NAME = 'karebata-v6';
+const CACHE_NAME = 'karebata-v7';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(['/', '/manifest.json?v=6']).catch(() => {});
+      return cache.addAll(['/', '/manifest.json?v=7']).catch(() => {});
     }).then(() => self.skipWaiting())
   );
 });
@@ -18,14 +18,18 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch handler andal untuk memenuhi standar instalasi WebAPK Android (standalone tanpa ikon browser)
+// Fetch handler: cache-first khusus file /assets/ ber-hash agar buka ulang jauh lebih cepat,
+// navigasi & /version.json tetap network-first agar pembaruan langsung masuk.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
+  let reqUrl;
   try {
-    const reqUrl = new URL(event.request.url);
+    reqUrl = new URL(event.request.url);
     if (reqUrl.pathname === '/version.json') return;
-  } catch {}
+  } catch {
+    return;
+  }
 
   if (event.request.mode === 'navigate') {
     event.respondWith(
@@ -37,6 +41,22 @@ self.addEventListener('fetch', (event) => {
           const cached = await caches.match('/');
           return cached || new Response('Offline', { status: 503, statusText: 'Offline' });
         })
+    );
+    return;
+  }
+
+  if (reqUrl.origin === self.location.origin && reqUrl.pathname.startsWith('/assets/')) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          }
+          return response;
+        });
+      })
     );
     return;
   }

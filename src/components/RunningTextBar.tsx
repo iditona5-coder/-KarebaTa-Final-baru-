@@ -53,18 +53,22 @@ const DEFAULT_ANNOUNCEMENTS: BulletinItem[] = [
 export const RunningTextBar: React.FC<RunningTextBarProps> = ({
   announcements = DEFAULT_ANNOUNCEMENTS,
 }) => {
-  // Normalisasi data pengumuman
-  const items: BulletinItem[] = announcements.map((item, idx) => {
-    if (typeof item === "string") {
-      return {
-        id: `ann-${idx}`,
-        category: "KABAR WARGA",
-        text: item,
-        time: "Baru",
-      };
-    }
-    return item;
-  });
+  // Normalisasi data pengumuman (di-memoize agar tidak mereset animasi setiap render ulang)
+  const items: BulletinItem[] = React.useMemo(
+    () =>
+      announcements.map((item, idx) => {
+        if (typeof item === "string") {
+          return {
+            id: `ann-${idx}`,
+            category: "KABAR WARGA",
+            text: item,
+            time: "Baru",
+          };
+        }
+        return item;
+      }),
+    [announcements]
+  );
 
   // Ref untuk Custom Animation Engine (Bukan Bawaan Browser / Tag Marquee)
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -91,7 +95,14 @@ export const RunningTextBar: React.FC<RunningTextBarProps> = ({
   // Custom Tick Engine menggunakan requestAnimationFrame
   useEffect(() => {
     measureHalfWidth();
+    lastTimeRef.current = 0;
     window.addEventListener("resize", measureHalfWidth);
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && trackRef.current) {
+      resizeObserver = new ResizeObserver(measureHalfWidth);
+      resizeObserver.observe(trackRef.current);
+    }
 
     const speed = 36; // Kecepatan gerak: 36 piksel per detik
 
@@ -99,7 +110,9 @@ export const RunningTextBar: React.FC<RunningTextBarProps> = ({
       if (!lastTimeRef.current) {
         lastTimeRef.current = timestamp;
       }
-      const delta = (timestamp - lastTimeRef.current) / 1000;
+      // Batasi delta maks 50ms agar teks tidak meloncat/bergetar saat CPU sibuk memuat awal
+      const rawDelta = (timestamp - lastTimeRef.current) / 1000;
+      const delta = Math.min(Math.max(rawDelta, 0), 0.05);
       lastTimeRef.current = timestamp;
 
       const half = halfWidthRef.current;
@@ -118,9 +131,14 @@ export const RunningTextBar: React.FC<RunningTextBarProps> = ({
 
     return () => {
       window.removeEventListener("resize", measureHalfWidth);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
       if (animFrameIdRef.current) {
         cancelAnimationFrame(animFrameIdRef.current);
+        animFrameIdRef.current = null;
       }
+      lastTimeRef.current = 0;
     };
   }, [measureHalfWidth, applyTransform, items]);
 

@@ -24,6 +24,15 @@
   outline: none !important;
 }
 
+#header-logo-refresh-btn,
+#header-logo-refresh-btn:focus,
+#header-logo-refresh-btn:focus-visible,
+#header-logo-refresh-btn:active {
+  outline: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
 /* SISTEM SKALA RESPONSIF FLUID GLOBAL (SEMUA UKURAN LAYAR HP) */
 :root {
   --app-max-width: 500px;

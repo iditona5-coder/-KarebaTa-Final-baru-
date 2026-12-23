@@ -4458,7 +4458,7 @@ export default function KarebaFeedFinal() {
           <header
             id="karebata-feed-header"
             dir="ltr"
-            className="bg-white border-b border-neutral-200 px-3 sm:px-4 py-2 sm:py-2.5 flex items-center flex-wrap justify-between gap-1.5 transition-all duration-150 min-h-[52px] w-full box-border"
+            className="bg-white border-b border-neutral-200 px-3 sm:px-4 py-2 sm:py-2.5 flex items-center flex-wrap justify-between gap-1.5 min-h-[52px] w-full box-border"
           >
             {isSearchOpen ? (
               /* SAAT PENCARIAN AKTIF: LOGO, ICON KAMERA, DAN ICON MEDIA HILANG, TAMPIL BAR PENCARIAN BERSIH */
@@ -4518,7 +4518,7 @@ export default function KarebaFeedFinal() {
                   id="header-logo-refresh-btn"
                   type="button"
                   onClick={handleLogoRefreshClick}
-                  className="relative flex items-center text-left hover:opacity-85 active:scale-95 transition cursor-pointer shrink-0 pr-2"
+                  className="relative flex items-center text-left bg-transparent border-0 outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 hover:opacity-85 active:scale-95 transition cursor-pointer shrink-0 pr-2"
                   aria-label={
                     hasAppUpdate
                       ? "Pembaruan aplikasi tersedia, ketuk untuk muat ulang"
@@ -4797,7 +4797,7 @@ export default function KarebaFeedFinal() {
               : uploadStatus === "uploading" || lastUploadedPost
               ? "h-[134px] sm:h-[140px]"
               : "h-[78px] sm:h-[84px]"
-          } shrink-0 transition-all duration-200`}
+          } shrink-0`}
           style={{
             marginTop: "env(safe-area-inset-top, 0px)",
           }}
@@ -5625,7 +5625,7 @@ export default function KarebaFeedFinal() {
               isInitialFeedLoading ? (
                 <div className="divide-y-4 divide-[#F0F2F5] bg-white">
                   {[0, 1].map((idx) => (
-                    <div key={idx} className="p-4 space-y-3 animate-pulse">
+                    <div key={idx} className="p-4 space-y-3">
                       <div className="flex items-center gap-3">
                         <div className="w-11 h-11 rounded-full bg-neutral-200 shrink-0" />
                         <div className="flex-1 space-y-1.5">
