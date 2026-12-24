@@ -1,9 +1,9 @@
-const CACHE_NAME = 'karebata-v8';
+const CACHE_NAME = 'karebata-v9';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(['/manifest.json?v=7']).catch(() => {});
+      return cache.addAll(['/manifest.json?v=9']).catch(() => {});
     }).then(() => self.skipWaiting())
   );
 });
